@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Farm To Home - Fresh from Farm</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-color: #F5F5F5;
+            --text-color: #333;
+            --card-bg: white;
+        }
+        body.dark {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #1B5E20, #2E7D32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .splash-screen.fade-out {
+            animation: fadeOut 0.5s ease forwards;
+        }
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+        .splash-content {
+            text-align: center;
+            animation: bounceIn 0.6s ease;
+        }
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        .splash-logo {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .splash-logo i {
+            font-size: 50px;
+            color: white;
+        }
+        .splash-title {
+            color: white;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .splash-tagline {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .splash-loader {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        .loader-bar {
+            width: 30%;
+            height: 100%;
+            background: white;
+            border-radius: 4px;
+            animation: loading 1.5s ease infinite;
+        }
+        @keyframes loading {
+            0% {
+                width: 0%;
+                margin-left: 0%;
+            }
+            50% {
+                width: 100%;
+                margin-left: 0%;
+            }
+            100% {
+                width: 0%;
+                margin-left: 100%;
+            }
+        }
+        /* Manual continue button - shown if redirect fails */
+        .manual-continue {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            color: #1B5E20;
+            padding: 12px 30px;
+            border-radius: 40px;
+            border: none;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 10000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        .manual-continue:hover {
+            transform: translateX(-50%) scale(1.05);
+        }
+        .manual-continue.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SPLASH SCREEN -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <i class="fas fa-leaf"></i>
+            </div>
+            <h1 class="splash-title">Farm To Home</h1>
+            <p class="splash-tagline" id="splashTagline">Fresh from farm, direct to you</p>
+            <div class="splash-loader">
+                <div class="loader-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MANUAL CONTINUE BUTTON (fallback) -->
+    <button class="manual-continue" id="manualContinueBtn" onclick="goToLogin()">
+        <i class="fas fa-arrow-right"></i> Continue to Login
+    </button>
+
+    <script>
+        // ============================================================
+        // 1. LOAD THEME & LANGUAGE
+        // ============================================================
+        try {
+            // Dark mode
+            const savedTheme = localStorage.getItem('darkMode');
+            if (savedTheme === 'enabled') {
+                document.body.classList.add('dark');
+            }
+
+            // Tagline translations
+            const translations = {
+                en: { tagline: "Fresh from farm, direct to you" },
+                hi: { tagline: "खेत से सीधा आपके घर" },
+                mr: { tagline: "शेतातून थेट तुमच्यापर्यंत" },
+                ta: { tagline: "பண்ணையில் இருந்து நேரடியாக உங்களுக்கு" },
+                gu: { tagline: "ખેતરમાંથી સીધું તમારા સુધી" },
+                ur: { tagline: "کھیت سے براہ راست آپ تک" }
+            };
+            const currentLang = localStorage.getItem('language') || 'en';
+            const taglineEl = document.getElementById('splashTagline');
+            if (taglineEl && translations[currentLang]) {
+                taglineEl.textContent = translations[currentLang].tagline;
+            }
+            console.log('✅ Theme & language loaded');
+        } catch (e) {
+            console.warn('⚠️ Theme/Language error:', e.message);
+        }
+
+        // ============================================================
+        // 2. REDIRECT FUNCTION (with fallback)
+        // ============================================================
+        let redirectAttempted = false;
+
+        function goToLogin() {
+            if (redirectAttempted) return;
+            redirectAttempted = true;
+            console.log('🔄 Redirecting to login.html...');
+
+            // Fade out splash screen first
+            const splash = document.getElementById('splashScreen');
+            if (splash) {
+                splash.classList.add('fade-out');
+            }
+
+            // Then redirect
+            setTimeout(function() {
+                try {
+                    window.location.href = 'login.html';
+                } catch (e) {
+                    console.error('❌ Redirect failed:', e.message);
+                    // Show manual button if redirect fails
+                    document.getElementById('manualContinueBtn').classList.add('visible');
+                }
+            }, 400);
+        }
+
+        // ============================================================
+        // 3. AUTO-REDIRECT AFTER 2.5 SECONDS
+        // ============================================================
+        let redirectTimer = setTimeout(function() {
+            goToLogin();
+        }, 2500);
+
+        // ============================================================
+        // 4. SAFETY NET - Show manual button if redirect fails
+        // ============================================================
+        let safetyTimer = setTimeout(function() {
+            if (!redirectAttempted) {
+                console.warn('⚠️ Auto-redirect failed - showing manual button');
+                const manualBtn = document.getElementById('manualContinueBtn');
+                if (manualBtn) {
+                    manualBtn.classList.add('visible');
+                }
+                // Also try to redirect anyway
+                goToLogin();
+            }
+        }, 5000);
+
+        // Cancel timers if user clicks manual button
+        document.getElementById('manualContinueBtn').addEventListener('click', function() {
+            clearTimeout(redirectTimer);
+            clearTimeout(safetyTimer);
+        });
+
+        // ============================================================
+        // 5. CLEANUP
+        // ============================================================
+        window.addEventListener('beforeunload', function() {
+            clearTimeout(redirectTimer);
+            clearTimeout(safetyTimer);
+        });
+
+        console.log('🚀 Farm To Home splash page loaded');
+        console.log('ℹ️  Redirecting to login in 2.5 seconds...');
+        console.log('ℹ️  If stuck, click the "Continue to Login" button at bottom');
+    </script>
+</body>
+</html>

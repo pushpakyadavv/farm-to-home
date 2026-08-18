@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="language-urdu.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Edit Profile - Farm To Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-color: #F5F5F5; --text-color: #333; --card-bg: white; --border-color: #e0e0e0; --shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        body.dark { --bg-color: #121212; --text-color: #e0e0e0; --card-bg: #1e1e1e; --border-color: #333; --shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg-color); color: var(--text-color); transition: all 0.3s; }
+        .app-header { background: var(--card-bg); padding: 16px; display: flex; align-items: center; gap: 16px; box-shadow: var(--shadow); }
+        .form-container { max-width: 500px; margin: 20px auto; padding: 20px; }
+        .form-card { background: var(--card-bg); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); }
+        .avatar-section { text-align: center; margin-bottom: 24px; position: relative; }
+        .avatar { width: 100px; height: 100px; background: linear-gradient(135deg, #1B5E20, #2E7D32); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
+        .avatar i { font-size: 50px; color: white; }
+        .change-photo { position: absolute; bottom: 0; right: 35%; background: #2E7D32; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: white; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; }
+        input, select { width: 100%; padding: 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); color: var(--text-color); }
+        .save-btn { width: 100%; background: linear-gradient(135deg, #1B5E20, #4CAF50); color: white; border: none; padding: 14px; border-radius: 40px; font-weight: 600; cursor: pointer; margin-top: 20px; }
+        .lang-selector { background: var(--card-bg); border-radius: 60px; padding: 8px 12px; margin: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+        .lang-selector select { width: auto; padding: 6px 12px; border-radius: 40px; }
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #4CAF50; color: white; padding: 12px 20px; border-radius: 40px; z-index: 9999; }
+    </style>
+</head>
+<body>
+    <div class="app-header"><button class="back-btn" onclick="window.location.href='profile.html'" style="background:none; border:none; font-size:20px; cursor:pointer; color:var(--text-color);"><i class="fas fa-arrow-left"></i></button><h3 style="flex:1; text-align:center;" id="pageTitle">Edit Profile</h3><div class="lang-selector"><select id="languageSelect"><option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option><option value="ta">தமிழ்</option><option value="gu">ગુજરાતી</option></select></div></div>
+    <div class="form-container"><div class="form-card"><div class="avatar-section"><div class="avatar" id="avatarPreview"><i class="fas fa-user-circle"></i></div><div class="change-photo" id="changePhotoBtn"><i class="fas fa-camera"></i></div><input type="file" id="photoInput" accept="image/*" style="display:none;"></div>
+    <form id="editProfileForm"><div class="form-group"><label id="nameLabel">Full Name</label><input type="text" id="fullName"></div><div class="form-group"><label id="emailLabel">Email Address</label><input type="email" id="email"></div><div class="form-group"><label id="phoneLabel">Phone Number</label><input type="tel" id="phone"></div><div class="form-group"><label id="addressLabel">Address</label><input type="text" id="address"></div><div class="form-group"><label id="cityLabel">City</label><input type="text" id="city"></div><div class="form-group"><label id="roleLabel">Role</label><select id="role"><option value="consumer" id="consumerOption">Consumer</option><option value="farmer" id="farmerOption">Farmer</option></select></div><button type="submit" class="save-btn" id="saveBtn">Save Changes</button></form></div></div>
+    <script>
+        const translations = { en: { pageTitle: "Edit Profile", name: "Full Name", email: "Email Address", phone: "Phone Number", address: "Address", city: "City", role: "Role", consumer: "Consumer", farmer: "Farmer", save: "Save Changes" }, hi: { pageTitle: "प्रोफाइल संपादित करें", name: "पूरा नाम", email: "ईमेल पता", phone: "फोन नंबर", address: "पता", city: "शहर", role: "भूमिका", consumer: "उपभोक्ता", farmer: "किसान", save: "बदलाव सहेजें" }, mr: { pageTitle: "प्रोफाइल संपादित करा", name: "पूर्ण नाव", email: "ईमेल पत्ता", phone: "फोन नंबर", address: "पत्ता", city: "शहर", role: "भूमिका", consumer: "ग्राहक", farmer: "शेतकरी", save: "बदल जतन करा" }, ta: { pageTitle: "சுயவிவரத்தைத் திருத்து", name: "முழு பெயர்", email: "மின்னஞ்சல் முகவரி", phone: "தொலைபேசி எண்", address: "முகவரி", city: "நகரம்", role: "பங்கு", consumer: "நுகர்வோர்", farmer: "விவசாயி", save: "மாற்றங்களைச் சேமி" }, gu: { pageTitle: "પ્રોફાઇલ સંપાદિત કરો", name: "પૂરું નામ", email: "ઇમેઇલ સરનામું", phone: "ફોન નંબર", address: "સરનામું", city: "શહેર", role: "ભૂમિકા", consumer: "ઉપભોક્તા", farmer: "ખેડૂત", save: "ફેરફારો સાચવો" } };
+        let currentLang = localStorage.getItem('language') || 'en';
+        function applyLanguage() { const t = translations[currentLang]; if(!t) return; document.getElementById('pageTitle').textContent = t.pageTitle; document.getElementById('nameLabel').textContent = t.name; document.getElementById('emailLabel').textContent = t.email; document.getElementById('phoneLabel').textContent = t.phone; document.getElementById('addressLabel').textContent = t.address; document.getElementById('cityLabel').textContent = t.city; document.getElementById('roleLabel').textContent = t.role; document.getElementById('consumerOption').textContent = t.consumer; document.getElementById('farmerOption').textContent = t.farmer; document.getElementById('saveBtn').textContent = t.save; }
+        function loadUserData() { document.getElementById('fullName').value = localStorage.getItem('userName') || ''; document.getElementById('email').value = localStorage.getItem('userEmail') || ''; document.getElementById('phone').value = localStorage.getItem('userPhone') || ''; document.getElementById('address').value = localStorage.getItem('userAddress') || ''; document.getElementById('city').value = localStorage.getItem('userCity') || ''; document.getElementById('role').value = localStorage.getItem('userRole') || 'consumer'; }
+        function saveUserData(e) { e.preventDefault(); localStorage.setItem('userName', document.getElementById('fullName').value); localStorage.setItem('userEmail', document.getElementById('email').value); localStorage.setItem('userPhone', document.getElementById('phone').value); localStorage.setItem('userAddress', document.getElementById('address').value); localStorage.setItem('userCity', document.getElementById('city').value); localStorage.setItem('userRole', document.getElementById('role').value); showToast('Profile updated!'); setTimeout(() => window.location.href = 'profile.html', 1000); }
+        function showToast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
+        document.getElementById('changePhotoBtn')?.addEventListener('click', () => document.getElementById('photoInput').click());
+        document.getElementById('photoInput')?.addEventListener('change', (e) => { const file = e.target.files[0]; if(file) { const reader = new FileReader(); reader.onload = (ev) => { document.getElementById('avatarPreview').innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`; localStorage.setItem('userAvatar', ev.target.result); }; reader.readAsDataURL(file); } });
+        const savedAvatar = localStorage.getItem('userAvatar'); if(savedAvatar) document.getElementById('avatarPreview').innerHTML = `<img src="${savedAvatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+        document.getElementById('languageSelect').addEventListener('change', (e) => { currentLang = e.target.value; localStorage.setItem('language', currentLang); applyLanguage(); });
+        document.getElementById('editProfileForm')?.addEventListener('submit', saveUserData);
+        if(localStorage.getItem('darkMode') === 'enabled') document.body.classList.add('dark');
+        document.getElementById('languageSelect').value = currentLang;
+        applyLanguage(); loadUserData();
+    </script>
+</body>
+</html>

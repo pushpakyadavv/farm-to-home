@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="language-urdu.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Order Success - Farm To Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-color: #F5F5F5; --text-color: #333; --card-bg: white; }
+        body.dark { --bg-color: #121212; --text-color: #e0e0e0; --card-bg: #1e1e1e; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: linear-gradient(135deg, #E8F5E9, #C8E6C9); min-height: 100vh; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+        body.dark { background: linear-gradient(135deg, #0d3b0f, #1a4d1d); }
+        .success-card { background: var(--card-bg); border-radius: 32px; padding: 48px 32px; text-align: center; max-width: 400px; margin: 20px; animation: fadeIn 0.5s; box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .success-icon { font-size: 80px; color: #4CAF50; margin-bottom: 24px; animation: bounce 0.5s ease; }
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+        h2 { color: #1B5E20; margin-bottom: 16px; }
+        .order-id { background: var(--bg-color); padding: 12px; border-radius: 12px; margin: 20px 0; font-family: monospace; }
+        .btn-primary { background: linear-gradient(135deg, #1B5E20, #4CAF50); color: white; border: none; padding: 14px 32px; border-radius: 40px; font-weight: 600; cursor: pointer; margin: 8px; transition: transform 0.2s; }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-secondary { background: transparent; color: #2E7D32; border: 1px solid #4CAF50; padding: 14px 32px; border-radius: 40px; font-weight: 600; cursor: pointer; margin: 8px; }
+        .lang-selector { position: absolute; top: 20px; right: 20px; background: var(--card-bg); border-radius: 40px; padding: 8px 12px; }
+        .lang-selector select { background: transparent; border: 1px solid #4CAF50; padding: 6px 12px; border-radius: 40px; cursor: pointer; }
+        .theme-toggle { position: absolute; top: 20px; left: 20px; background: var(--card-bg); border-radius: 40px; padding: 8px 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="lang-selector">
+        <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="mr">मराठी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="gu">ગુજરાતી</option>
+        </select>
+    </div>
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <i class="fas fa-moon"></i>
+    </div>
+    <div class="success-card">
+        <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+        <h2 id="successTitle">Order Placed Successfully!</h2>
+        <p id="thankYouMsg">Thank you for shopping with Farm To Home</p>
+        <div class="order-id" id="orderId">Order ID: FTH123456</div>
+        <p><i class="fas fa-truck"></i> <span id="deliveryMsg">Estimated delivery: 2-3 business days</span></p>
+        <button class="btn-primary" onclick="window.location.href='orders.html'" id="trackBtn">Track Order</button>
+        <button class="btn-secondary" onclick="window.location.href='home.html'" id="continueBtn">Continue Shopping</button>
+    </div>
+    <script>
+        const translations = {
+            en: { success: "Order Placed Successfully!", thankYou: "Thank you for shopping with Farm To Home", delivery: "Estimated delivery: 2-3 business days", track: "Track Order", continue: "Continue Shopping" },
+            hi: { success: "ऑर्डर सफलतापूर्वक प्लेस किया गया!", thankYou: "Farm To Home के साथ खरीदारी के लिए धन्यवाद", delivery: "अनुमानित डिलीवरी: 2-3 व्यावसायिक दिन", track: "ऑर्डर ट्रैक करें", continue: "खरीदारी जारी रखें" },
+            mr: { success: "ऑर्डर यशस्वीरित्या प्लेस केला!", thankYou: "Farm To Home सोबत खरेदी केल्याबद्दल धन्यवाद", delivery: "अंदाजे वितरण: 2-3 व्यावसायिक दिवस", track: "ऑर्डर ट्रॅक करा", continue: "खरेदी सुरू ठेवा" },
+            ta: { success: "ஆர்டர் வெற்றிகரமாக வைக்கப்பட்டது!", thankYou: "Farm To Home உடன் ஷாப்பிங் செய்ததற்கு நன்றி", delivery: "மதிப்பிடப்பட்ட விநியோகம்: 2-3 வணிக நாட்கள்", track: "ஆர்டரைக் கண்காணி", continue: "ஷாப்பிங்கைத் தொடரவும்" },
+            gu: { success: "ઓર્ડર સફળતાપૂર્વક મૂકવામાં આવ્યો!", thankYou: "Farm To Home સાથે શોપિંગ કરવા બદલ આભાર", delivery: "અંદાજિત ડિલિવરી: 2-3 વ્યવસાયિક દિવસો", track: "ઓર્ડર ટ્રેક કરો", continue: "શોપિંગ ચાલુ રાખો" }
+        };
+        
+        let currentLang = localStorage.getItem('language') || 'en';
+        
+        function applyLanguage() {
+            const t = translations[currentLang];
+            if(!t) return;
+            document.getElementById('successTitle').textContent = t.success;
+            document.getElementById('thankYouMsg').textContent = t.thankYou;
+            document.getElementById('deliveryMsg').textContent = t.delivery;
+            document.getElementById('trackBtn').textContent = t.track;
+            document.getElementById('continueBtn').textContent = t.continue;
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark') ? 'enabled' : 'disabled');
+        }
+        
+        const orders = JSON.parse(localStorage.getItem('orders')) || [];
+        if(orders.length > 0) document.getElementById('orderId').textContent = `Order ID: ${orders[0].id}`;
+        
+        document.getElementById('languageSelect').addEventListener('change', (e) => {
+            currentLang = e.target.value;
+            localStorage.setItem('language', currentLang);
+            applyLanguage();
+        });
+        
+        if(localStorage.getItem('darkMode') === 'enabled') document.body.classList.add('dark');
+        document.getElementById('languageSelect').value = currentLang;
+        applyLanguage();
+    </script>
+</body>
+</html>

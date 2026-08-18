@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Shiprocket Delivery System | Instant Courier Assignment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e9eef9 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+        }
+
+        /* main card */
+        .delivery-card {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 8px 18px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* header */
+        .brand-header {
+            background: #1e2a3e;
+            padding: 1.5rem 2rem;
+            color: white;
+        }
+        .brand-header h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-header h1 span {
+            background: #ffb347;
+            font-size: 1rem;
+            padding: 4px 12px;
+            border-radius: 40px;
+            color: #1e2a3e;
+        }
+        .brand-header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 6px;
+        }
+
+        /* order preview section */
+        .order-preview {
+            background: #fef9e6;
+            border-bottom: 1px solid #ffe6b3;
+            padding: 1.2rem 2rem;
+        }
+        .preview-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #b45f06;
+            margin-bottom: 10px;
+        }
+        .order-summary-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .item-detail {
+            background: white;
+            border-radius: 20px;
+            padding: 8px 18px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .item-detail .label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .item-detail .value {
+            font-weight: 500;
+            color: #1f6392;
+        }
+        .badge-order-id {
+            background: #1e2a3e;
+            color: white;
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        /* main content */
+        .action-area {
+            padding: 2rem 2rem 1.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+
+        /* button */
+        .place-order-btn {
+            background: linear-gradient(105deg, #0f2b3d 0%, #1b4f6e 100%);
+            border: none;
+            padding: 1rem 1.8rem;
+            border-radius: 60px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px rgba(0, 20, 30, 0.2);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .place-order-btn:hover:not(:disabled) {
+            background: linear-gradient(105deg, #1a4058 0%, #226e97 100%);
+            transform: scale(1.01);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+        }
+        .place-order-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        .place-order-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            filter: grayscale(0.05);
+        }
+        .spinner {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* result card - courier assignment */
+        .result-card {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            border-left: 5px solid #2c7da0;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.03);
+            transition: all 0.2s;
+        }
+        .result-header {
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #0b3b4f;
+            margin-bottom: 1rem;
+            border-bottom: 1px dashed #cbd5e1;
+            padding-bottom: 8px;
+        }
+        .shipment-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.4rem;
+            row-gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        .detail-item {
+            flex: 1;
+            min-width: 140px;
+            background: white;
+            border-radius: 1rem;
+            padding: 10px 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .detail-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #5e6f8d;
+            font-weight: 600;
+        }
+        .detail-value {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0f2b3d;
+            word-break: break-word;
+        }
+        .courier-badge {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .error-message {
+            background: #fff1f0;
+            border-left: 4px solid #e53e3e;
+            padding: 1rem;
+            border-radius: 16px;
+            color: #c53030;
+            font-size: 0.9rem;
+        }
+        .info-tip {
+            background: #eef2ff;
+            border-radius: 14px;
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+            color: #1f4a6e;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        hr {
+            margin: 6px 0;
+            border-color: #e2e8f0;
+        }
+        footer {
+            background: #f1f5f9;
+            padding: 0.8rem 2rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #54708f;
+        }
+        @media (max-width: 550px) {
+            .action-area { padding: 1.5rem; }
+            .brand-header h1 { font-size: 1.4rem; }
+            .detail-value { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="delivery-card">
+    <div class="brand-header">
+        <h1>
+            📦 ShipRocket Flow 
+            <span>Live Courier</span>
+        </h1>
+        <p>Adhoc order → Instant courier assignment & AWB generation</p>
+    </div>
+
+    <div class="order-preview">
+        <div class="preview-title">📋 READY ORDER (SAMPLE)</div>
+        <div class="order-summary-grid">
+            <div class="item-detail"><span class="label">Product:</span><span class="value">🍅 Tomato (SKU: TOM1)</span></div>
+            <div class="item-detail"><span class="label">Qty:</span><span class="value">1 unit</span></div>
+            <div class="item-detail"><span class="label">Total:</span><span class="value">₹100</span></div>
+            <div class="badge-order-id">Order ID: #101</div>
+        </div>
+        <div class="info-tip" style="margin-top: 12px;">
+            ⚡ Billing: Rahul, Bhopal (462001) | Prepaid
+        </div>
+    </div>
+
+    <div class="action-area">
+        <button class="place-order-btn" id="placeOrderBtn">
+            🚀 Place Order & Assign Courier
+            <span id="btnIcon">→</span>
+        </button>
+
+        <!-- dynamic result panel: success / error / courier response -->
+        <div id="resultContainer">
+            <div class="result-card" style="background: #f1f5f9; border-left-color: #94a3b8;">
+                <div class="result-header">
+                    📬 Delivery Status
+                </div>
+                <div style="font-size: 0.85rem; color: #334155;">
+                    Click the button above to create order via Shiprocket. <br>
+                    After successful API call, courier & shipment details will appear here.
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        🚚 Integrated with Shiprocket API v2 | Backend runs on localhost:5000
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // ---------- DOM elements ----------
+        const placeBtn = document.getElementById('placeOrderBtn');
+        const btnIconSpan = document.getElementById('btnIcon');
+        const resultContainer = document.getElementById('resultContainer');
+
+        // Helper: show loading state on button
+        let isRequestInProgress = false;
+
+        function setLoadingState(loading) {
+            isRequestInProgress = loading;
+            if (loading) {
+                placeBtn.disabled = true;
+                // replace icon with spinner
+                if (btnIconSpan) {
+                    btnIconSpan.innerHTML = '<span class="spinner"></span>';
+                } else {
+                    placeBtn.innerHTML = '⏳ Creating Order ...';
+                }
+                placeBtn.style.opacity = '0.9';
+            } else {
+                placeBtn.disabled = false;
+                if (btnIconSpan) {
+                    btnIconSpan.innerHTML = '→';
+                }
+                placeBtn.style.opacity = '1';
+            }
+        }
+
+        // Helper: render success UI with courier assignment data
+        function renderSuccessResponse(data) {
+            // data can contain shipment_id, awb_code, courier_name, plus other fields from Shiprocket
+            // Fallback friendly extraction for fields
+            const shipmentId = data.shipment_id ?? data.order_id ?? data.id ?? '—';
+            const awbCode = data.awb_code ?? data.awbcode ?? data.awb ?? '—';
+            let courierName = data.courier_name ?? data.courier ?? 'Assigned Courier';
+            
+            // Sometimes response may have nested structure like data.data, but we handle raw response.
+            // also check common shiprocket fields: 
+            if (data.courier_name) courierName = data.courier_name;
+            else if (data.courier) courierName = data.courier;
+            
+            // optional additional fields: status, channel_order_id
+            const orderStatus = data.status || 'Order Confirmed';
+            
+            // Build rich shipment card
+            const successHTML = `
+                <div class="result-card" style="border-left-color: #2b9348; background: #fef9e3;">
+                    <div class="result-header">
+                        ✅ COURIER ASSIGNED & SHIPMENT CREATED
+                    </div>
+                    <div class="shipment-details">
+                        <div class="detail-item">
+                            <div class="detail-label">📦 Shipment ID</div>
+                            <div class="detail-value">${escapeHtml(String(shipmentId))}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">✈️ AWB Code</div>
+                            <div class="detail-value" style="font-family: monospace;">${escapeHtml(String(awbCode))}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">🚚 Courier Partner</div>
+                            <div class="detail-value"><span class="courier-badge">${escapeHtml(String(courierName))}</span></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">📌 Status</div>
+                            <div class="detail-value">${escapeHtml(orderStatus)}</div>
+                        </div>
+                    </div>
+                    <hr style="margin: 12px 0;">
+                    <div style="font-size: 0.75rem; display: flex; justify-content: space-between; flex-wrap: wrap;">
+                        <span>🔖 Order Ref: #101</span>
+                        <span>⏱️ ${new Date().toLocaleTimeString()}</span>
+                    </div>
+                </div>
+            `;
+            resultContainer.innerHTML = successHTML;
+        }
+
+        // Helper: render error UI (backend error or network)
+        function renderErrorResponse(errorMsg, detailed = null) {
+            let displayMsg = errorMsg;
+            if (detailed && typeof detailed === 'object') {
+                try {
+                    const extra = detailed?.message || detailed?.error;
+                    if (extra) displayMsg += ` - ${extra}`;
+                } catch(e) {}
+            }
+            const errorHTML = `
+                <div class="result-card" style="border-left-color: #e53e3e; background: #fff5f5;">
+                    <div class="result-header" style="color: #b91c1c;">
+                        ⚠️ Order Creation Failed
+                    </div>
+                    <div class="error-message">
+                        <strong>Reason:</strong> ${escapeHtml(displayMsg)}<br>
+                        <small style="display:inline-block; margin-top:8px;">💡 Tip: ensure backend is running on port 5000, valid Shiprocket credentials, and correct API endpoints.</small>
+                    </div>
+                </div>
+            `;
+            resultContainer.innerHTML = errorHTML;
+        }
+
+        // simple XSS safe
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+
+        // main CREATE ORDER function calling our backend proxy
+        async function createOrderAndFetchCourier() {
+            if (isRequestInProgress) return;
+            
+            setLoadingState(true);
+            
+            // clear previous result to show something is loading (optional placeholder)
+            resultContainer.innerHTML = `
+                <div class="result-card" style="background:#eef2ff; border-left-color:#3b82f6;">
+                    <div class="result-header">
+                        ⏳ Connecting to delivery system...
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center; font-size:0.85rem;">
+                        <span class="spinner" style="border-color:#3b82f6; border-top-color:white;"></span>
+                        Generating token & placing adhoc order
+                    </div>
+                </div>
+            `;
+
+            try {
+                // ---- IMPORTANT: the backend endpoint on localhost:5000 ----
+                const backendUrl = 'http://localhost:5000/create-order';
+                
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 25000); // 25 sec timeout
+                
+                const response = await fetch(backendUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    // body can be empty because backend has fixed order data in example,
+                    // but we support eventual extensibility
+                    body: JSON.stringify({}), 
+                    signal: controller.signal
+                });
+                
+                clearTimeout(timeoutId);
+                
+                let responseData = null;
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    responseData = await response.json();
+                } else {
+                    const text = await response.text();
+                    throw new Error(`Invalid response from backend (non-JSON): ${text.substring(0, 100)}`);
+                }
+                
+                if (!response.ok) {
+                    // backend responded with error status (500 etc)
+                    const errorMessage = responseData?.error || responseData?.message || `HTTP ${response.status}`;
+                    throw new Error(errorMessage);
+                }
+                
+                // success: responseData should contain shipment details from shiprocket
+                // example: { shipment_id, awb_code, courier_name, ... } 
+                // we verify existence of meaningful courier data
+                console.log('Full API response:', responseData);
+                
+                // check if we have at least shipment_id or awb_code to consider success
+                if (responseData && (responseData.shipment_id || responseData.awb_code || responseData.courier_name)) {
+                    renderSuccessResponse(responseData);
+                } 
+                else if (responseData && responseData.order_id && (responseData.courier || responseData.awb_code)) {
+                    // fallback but still valid structure (some shiprocket responses)
+                    renderSuccessResponse(responseData);
+                }
+                else {
+                    // success status but missing courier fields – display raw response but friendly
+                    const fallbackHtml = `
+                        <div class="result-card" style="border-left-color: #f59e0b;">
+                            <div class="result-header">
+                                ⚠️ Order created but courier details missing
+                            </div>
+                            <div style="background:#fff8e7; border-radius: 12px; padding: 0.8rem;">
+                                <strong>Raw response from Shiprocket:</strong>
+                                <pre style="margin-top: 8px; font-size:0.7rem; overflow-x:auto;">${escapeHtml(JSON.stringify(responseData, null, 2))}</pre>
+                                <small>Shipment might still be created. Check your dashboard.</small>
+                            </div>
+                        </div>
+                    `;
+                    resultContainer.innerHTML = fallbackHtml;
+                }
+                
+            } catch (err) {
+                console.error('Frontend order error:', err);
+                let userFriendlyError = 'Unable to reach backend server.';
+                if (err.name === 'AbortError') {
+                    userFriendlyError = 'Request timeout. Backend took too long to respond.';
+                } else if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
+                    userFriendlyError = 'Network error: Could not connect to localhost:5000. Make sure backend is running (node server.js).';
+                } else if (err.message) {
+                    userFriendlyError = err.message;
+                }
+                renderErrorResponse(userFriendlyError, err);
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        // attach event listener on button
+        if (placeBtn) {
+            placeBtn.addEventListener('click', createOrderAndFetchCourier);
+        }
+        
+        // small note in console (friendly developer hint)
+        console.log('Delivery System Frontend Ready. Make sure backend (Node + Express) runs on http://localhost:5000');
+        console.log('Backend should implement POST /create-order with Shiprocket login + order creation.');
+    })();
+</script>
+</body>
+</html>

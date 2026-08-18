@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="language-urdu.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Login - Farm To Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-color: #F5F5F5;
+            --text-color: #333;
+            --card-bg: white;
+            --border-color: #e0e0e0;
+            --input-bg: white;
+        }
+        body.dark {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --border-color: #333;
+            --input-bg: #2a2a2a;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        body.dark { background: linear-gradient(135deg, #0d3b0f, #1a4d1d); }
+        .auth-card {
+            background: var(--card-bg);
+            border-radius: 32px;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            animation: fadeInUp 0.5s ease;
+        }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .auth-header { text-align: center; margin-bottom: 32px; }
+        .auth-header i { font-size: 48px; color: #2E7D32; margin-bottom: 16px; }
+        .auth-header h2 { font-size: 28px; color: #1B5E20; margin-bottom: 8px; }
+        .auth-header p { color: var(--text-color); opacity: 0.7; font-size: 14px; }
+        .input-group { position: relative; margin-bottom: 20px; }
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+        .input-group input:focus { outline: none; border-color: #4CAF50; box-shadow: 0 0 0 2px rgba(76,175,80,0.1); }
+        .input-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #999; }
+        .password-toggle { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #999; }
+        .auth-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 13px; }
+        .checkbox-label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-color); }
+        .forgot-link { color: #2E7D32; text-decoration: none; }
+        .btn-primary {
+            background: linear-gradient(135deg, #1B5E20, #4CAF50);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        .btn-primary:active { transform: scale(0.98); }
+        .social-login { text-align: center; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-color); }
+        .social-login p { color: var(--text-color); opacity: 0.7; font-size: 13px; margin-bottom: 16px; }
+        .social-icons { display: flex; justify-content: center; gap: 16px; }
+        .social-btn {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: var(--bg-color);
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            color: var(--text-color);
+        }
+        .social-btn:active { transform: scale(0.95); }
+        .auth-footer { text-align: center; margin-top: 24px; font-size: 14px; color: var(--text-color); opacity: 0.7; }
+        .auth-footer a { color: #2E7D32; text-decoration: none; font-weight: 600; }
+        .toast {
+            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+            background: #4CAF50; color: white; padding: 12px 20px;
+            border-radius: 40px; z-index: 9999; animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        .theme-toggle { position: fixed; top: 20px; right: 20px; background: var(--card-bg); padding: 8px 12px; border-radius: 40px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 100; }
+    </style>
+</head><script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="/static/js/api.js"></script>
+<script>
+    // Update the login form submit handler
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        
+        try {
+            const result = await API.login(username, password);
+            if (result.error) {
+                showToast(result.error);
+            } else {
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userData', JSON.stringify(result.user));
+                localStorage.setItem('userProfile', JSON.stringify(result.profile));
+                showToast('Login successful!');
+                setTimeout(() => window.location.href = '/home.html', 1000);
+            }
+        } catch (error) {
+            showToast('Login failed. Please try again.');
+        }
+    });
+</script>
+<body>
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <i class="fas fa-moon"></i> <span id="themeText">Dark</span>
+    </div>
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="fas fa-leaf"></i>
+            <h2 id="welcomeTitle">Welcome Back</h2>
+            <p id="loginSubtitle">Login to your Farm To Home account</p>
+        </div>
+        <form id="loginForm">
+            <div class="input-group"><i class="fas fa-envelope input-icon"></i><input type="email" id="loginEmail" placeholder="Email address" required></div>
+            <div class="input-group"><i class="fas fa-lock input-icon"></i><input type="password" id="loginPassword" placeholder="Password" required><i class="fas fa-eye-slash password-toggle" id="togglePassword"></i></div>
+            <div class="auth-options"><label class="checkbox-label"><input type="checkbox" id="rememberMe"> <span id="rememberText">Remember me</span></label><a href="#" id="forgotPassword" class="forgot-link" id="forgotText">Forgot Password?</a></div>
+            <button type="submit" class="btn-primary" id="loginBtnText">Login</button>
+            <div class="social-login"><p id="orText">Or login with</p><div class="social-icons"><button type="button" class="social-btn"><i class="fab fa-google"></i></button><button type="button" class="social-btn"><i class="fab fa-facebook-f"></i></button><button type="button" class="social-btn"><i class="fab fa-apple"></i></button></div></div>
+            <p class="auth-footer"><span id="noAccountText">Don't have an account?</span> <a href="signup.html" id="signupLinkText">Sign up</a></p>
+        </form>
+    </div>
+    <script>
+        const translations = {
+            en: { welcome: "Welcome Back", subtitle: "Login to your Farm To Home account", emailPlaceholder: "Email address", passwordPlaceholder: "Password", remember: "Remember me", forgot: "Forgot Password?", login: "Login", or: "Or login with", noAccount: "Don't have an account?", signup: "Sign up", theme: "Dark" },
+            hi: { welcome: "वापसी पर स्वागत है", subtitle: "अपने Farm To Home खाते में लॉगिन करें", emailPlaceholder: "ईमेल पता", passwordPlaceholder: "पासवर्ड", remember: "मुझे याद रखें", forgot: "पासवर्ड भूल गए?", login: "लॉगिन", or: "या लॉगिन करें", noAccount: "खाता नहीं है?", signup: "साइन अप", theme: "डार्क" },
+            mr: { welcome: "परत स्वागत आहे", subtitle: "तुमच्या Farm To Home खात्यात लॉगिन करा", emailPlaceholder: "ईमेल पत्ता", passwordPlaceholder: "पासवर्ड", remember: "मला लक्षात ठेवा", forgot: "पासवर्ड विसरलात?", login: "लॉगिन", or: "किंवा लॉगिन करा", noAccount: "खाते नाही?", signup: "साइन अप", theme: "गडद" },
+            ta: { welcome: "மீண்டும் வருக", subtitle: "உங்கள் Farm To Home கணக்கில் உள்நுழையவும்", emailPlaceholder: "மின்னஞ்சல் முகவரி", passwordPlaceholder: "கடவுச்சொல்", remember: "என்னை நினைவில் கொள்", forgot: "கடவுச்சொல் மறந்துவிட்டீர்களா?", login: "உள்நுழைக", or: "அல்லது உள்நுழைக", noAccount: "கணக்கு இல்லையா?", signup: "பதிவு செய்க", theme: "இருண்ட" },
+            gu: { welcome: "પાછા સ્વાગત છે", subtitle: "તમારા Farm To Home ખાતામાં લોગિન કરો", emailPlaceholder: "ઇમેઇલ સરનામું", passwordPlaceholder: "પાસવર્ડ", remember: "મને યાદ રાખો", forgot: "પાસવર્ડ ભૂલી ગયા?", login: "લોગિન", or: "અથવા લોગિન કરો", noAccount: "ખાતું નથી?", signup: "સાઇન અપ", theme: "ડાર્ક" }
+        };
+        let currentLang = localStorage.getItem('language') || 'en';
+        function applyLanguage() {
+            const t = translations[currentLang];
+            if(!t) return;
+            document.getElementById('welcomeTitle').textContent = t.welcome;
+            document.getElementById('loginSubtitle').textContent = t.subtitle;
+            document.getElementById('loginEmail').placeholder = t.emailPlaceholder;
+            document.getElementById('loginPassword').placeholder = t.passwordPlaceholder;
+            document.getElementById('rememberText').textContent = t.remember;
+            document.getElementById('forgotText').textContent = t.forgot;
+            document.getElementById('loginBtnText').textContent = t.login;
+            document.getElementById('orText').textContent = t.or;
+            document.getElementById('noAccountText').textContent = t.noAccount;
+            document.getElementById('signupLinkText').textContent = t.signup;
+            document.getElementById('themeText').textContent = t.theme;
+            document.documentElement.lang = currentLang === 'en' ? 'en' : currentLang === 'hi' ? 'hi' : currentLang === 'mr' ? 'mr' : currentLang === 'ta' ? 'ta' : 'gu';
+        }
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark') ? 'enabled' : 'disabled');
+        }
+        function showToast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
+        document.getElementById('togglePassword')?.addEventListener('click', function() { const input = document.getElementById('loginPassword'); input.type = input.type === 'password' ? 'text' : 'password'; this.classList.toggle('fa-eye'); });
+        document.getElementById('loginForm')?.addEventListener('submit', (e) => { e.preventDefault(); const email = document.getElementById('loginEmail').value; const password = document.getElementById('loginPassword').value; if(email && password) { localStorage.setItem('isLoggedIn', 'true'); localStorage.setItem('userEmail', email); showToast('Login successful!'); setTimeout(() => window.location.href = 'home.html', 1000); } else { showToast('Please enter email and password'); } });
+        if(localStorage.getItem('darkMode') === 'enabled') document.body.classList.add('dark');
+        applyLanguage();
+    </script>
+</body>
+</html>

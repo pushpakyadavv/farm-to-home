@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="language-urdu.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Add Product - Farm To Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-color: #F5F5F5; --text-color: #333; --card-bg: white; --border-color: #e0e0e0; --shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        body.dark { --bg-color: #121212; --text-color: #e0e0e0; --card-bg: #1e1e1e; --border-color: #333; --shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg-color); color: var(--text-color); transition: all 0.3s; }
+        .app-header { background: var(--card-bg); padding: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); }
+        .form-container { max-width: 500px; margin: 20px auto; padding: 20px; }
+        .form-card { background: var(--card-bg); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); }
+        h2 { color: #1B5E20; margin-bottom: 24px; text-align: center; }
+        .image-preview { width: 100%; height: 150px; background: var(--bg-color); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; overflow: hidden; border: 2px dashed var(--border-color); }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); color: var(--text-color); }
+        .btn-primary { width: 100%; background: linear-gradient(135deg, #1B5E20, #4CAF50); color: white; border: none; padding: 14px; border-radius: 40px; font-weight: 600; cursor: pointer; margin-top: 20px; transition: transform 0.2s; }
+        .btn-primary:active { transform: scale(0.98); }
+        .lang-selector { background: var(--card-bg); border-radius: 60px; padding: 8px 12px; margin: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+        .lang-selector select { width: auto; padding: 6px 12px; border-radius: 40px; }
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #4CAF50; color: white; padding: 12px 20px; border-radius: 40px; z-index: 9999; animation: slideUp 0.3s; }
+        @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <div class="logo"><i class="fas fa-leaf"></i><span>Farm To Home</span></div>
+        <i class="fas fa-arrow-left" style="cursor: pointer;" onclick="window.location.href='profile.html'"></i>
+    </div>
+    <div class="lang-selector">
+        <i class="fas fa-language"></i>
+        <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+            <option value="mr">मराठी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="gu">ગુજરાતી</option>
+        </select>
+    </div>
+    <div class="form-container">
+        <div class="form-card">
+            <h2 id="pageTitle">Add New Product</h2>
+            <form id="addProductForm">
+                <div class="image-preview" id="imagePreview"><i class="fas fa-cloud-upload-alt" style="font-size: 40px; color: #ccc;"></i></div>
+                <div class="form-group"><label id="imageLabel">Product Image</label><input type="file" id="productImage" accept="image/*"></div>
+                <div class="form-group"><label id="nameLabel">Product Name</label><input type="text" id="productName" placeholder="e.g., Fresh Tomatoes" required></div>
+                <div class="form-group"><label id="priceLabel">Price (₹)</label><input type="number" id="productPrice" placeholder="20" required></div>
+                <div class="form-group"><label id="unitLabel">Unit</label><select id="productUnit"><option value="kg">Kilogram (kg)</option><option value="dozen">Dozen</option><option value="piece">Piece</option></select></div>
+                <div class="form-group"><label id="categoryLabel">Category</label><select id="productCategory"><option value="Vegetables">Vegetables</option><option value="Fruits">Fruits</option><option value="Dairy">Dairy</option></select></div>
+                <div class="form-group"><label id="stockLabel">Stock Quantity</label><input type="number" id="productStock" placeholder="100" required></div>
+                <button type="submit" class="btn-primary" id="publishBtn">Publish Product</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        const translations = {
+            en: { pageTitle: "Add New Product", imageLabel: "Product Image", nameLabel: "Product Name", priceLabel: "Price (₹)", unitLabel: "Unit", categoryLabel: "Category", stockLabel: "Stock Quantity", publish: "Publish Product" },
+            hi: { pageTitle: "नया उत्पाद जोड़ें", imageLabel: "उत्पाद छवि", nameLabel: "उत्पाद का नाम", priceLabel: "मूल्य (₹)", unitLabel: "इकाई", categoryLabel: "श्रेणी", stockLabel: "स्टॉक मात्रा", publish: "उत्पाद प्रकाशित करें" },
+            mr: { pageTitle: "नवीन उत्पादन जोडा", imageLabel: "उत्पादन प्रतिमा", nameLabel: "उत्पादनाचे नाव", priceLabel: "किंमत (₹)", unitLabel: "एकक", categoryLabel: "वर्ग", stockLabel: "स्टॉक प्रमाण", publish: "उत्पादन प्रकाशित करा" },
+            ta: { pageTitle: "புதிய தயாரிப்பைச் சேர்க்கவும்", imageLabel: "தயாரிப்பு படம்", nameLabel: "தயாரிப்பு பெயர்", priceLabel: "விலை (₹)", unitLabel: "அலகு", categoryLabel: "வகை", stockLabel: "இருப்பு அளவு", publish: "தயாரிப்பை வெளியிடுக" },
+            gu: { pageTitle: "નવું ઉત્પાદન ઉમેરો", imageLabel: "ઉત્પાદન છબી", nameLabel: "ઉત્પાદન નામ", priceLabel: "કિંમત (₹)", unitLabel: "એકમ", categoryLabel: "શ્રેણી", stockLabel: "સ્ટોક જથ્થો", publish: "ઉત્પાદન પ્રકાશિત કરો" }
+        };
+        
+        let currentLang = localStorage.getItem('language') || 'en';
+        
+        function applyLanguage() {
+            const t = translations[currentLang];
+            if(!t) return;
+            document.getElementById('pageTitle').textContent = t.pageTitle;
+            document.getElementById('imageLabel').textContent = t.imageLabel;
+            document.getElementById('nameLabel').textContent = t.nameLabel;
+            document.getElementById('priceLabel').textContent = t.priceLabel;
+            document.getElementById('unitLabel').textContent = t.unitLabel;
+            document.getElementById('categoryLabel').textContent = t.categoryLabel;
+            document.getElementById('stockLabel').textContent = t.stockLabel;
+            document.getElementById('publishBtn').textContent = t.publish;
+        }
+        
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        document.getElementById('productImage')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    document.getElementById('imagePreview').innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        document.getElementById('addProductForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('productName').value;
+            const price = document.getElementById('productPrice').value;
+            const unit = document.getElementById('productUnit').value;
+            const category = document.getElementById('productCategory').value;
+            const stock = document.getElementById('productStock').value;
+            
+            if(!name || !price || !stock) {
+                showToast('Please fill all required fields');
+                return;
+            }
+            
+            const newProduct = { id: Date.now(), name, price: parseInt(price), unit, category, stock: parseInt(stock), image: "https://via.placeholder.com/150", organic: true };
+            let myProducts = JSON.parse(localStorage.getItem('myProducts')) || [];
+            myProducts.push(newProduct);
+            localStorage.setItem('myProducts', JSON.stringify(myProducts));
+            showToast('Product listed successfully!');
+            setTimeout(() => window.location.href = 'my-products.html', 1000);
+        });
+        
+        document.getElementById('languageSelect').addEventListener('change', (e) => {
+            currentLang = e.target.value;
+            localStorage.setItem('language', currentLang);
+            applyLanguage();
+        });
+        
+        if(localStorage.getItem('darkMode') === 'enabled') document.body.classList.add('dark');
+        document.getElementById('languageSelect').value = currentLang;
+        applyLanguage();
+    </script>
+</body>
+</html>

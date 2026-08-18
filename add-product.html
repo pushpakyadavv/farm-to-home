@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - Farm To Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-color: #F5F5F5; --text-color: #333; --card-bg: white; --border-color: #e0e0e0; }
+        body.dark { --bg-color: #121212; --text-color: #e0e0e0; --card-bg: #1e1e1e; --border-color: #333; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-color); color: var(--text-color); padding-bottom: 30px; transition: all 0.3s; }
+        
+        /* Top Bar with Language & Theme */
+        .top-bar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card-bg); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .lang-selector { background: var(--bg-color); border-radius: 60px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; }
+        .lang-selector i { color: #2E7D32; }
+        .lang-selector select { background: transparent; border: none; padding: 6px; border-radius: 40px; color: var(--text-color); cursor: pointer; font-size: 14px; outline: none; }
+        .theme-toggle { background: var(--bg-color); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .theme-toggle i { font-size: 20px; color: var(--text-color); }
+        
+        .app-header { background: var(--card-bg); padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 8px; }
+        .logo i { font-size: 24px; color: #2E7D32; }
+        .logo span { font-weight: 700; font-size: 18px; color: #1B5E20; }
+        
+        .form-container { max-width: 500px; margin: 20px auto; padding: 20px; }
+        .form-card { background: var(--card-bg); border-radius: 24px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        h2 { color: #1B5E20; margin-bottom: 24px; text-align: center; }
+        body.dark h2 { color: #81C784; }
+        
+        /* Image Upload Styles */
+        .image-upload-container { margin-bottom: 20px; }
+        .image-preview {
+            width: 100%;
+            height: 180px;
+            background: var(--bg-color);
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            overflow: hidden;
+            position: relative;
+        }
+        .image-preview:hover { border-color: #2E7D32; background: #e8f5e9; }
+        .image-preview i { font-size: 48px; color: #999; margin-bottom: 8px; }
+        .image-preview span { font-size: 14px; color: #999; }
+        .image-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .image-preview .remove-image {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-preview:hover .remove-image { display: flex; }
+        #imageInput { display: none; }
+        
+        .product-type-selector { display: flex; gap: 12px; margin-bottom: 20px; }
+        .type-option { flex: 1; padding: 16px; border: 2px solid var(--border-color); border-radius: 16px; text-align: center; cursor: pointer; transition: all 0.3s; background: var(--card-bg); }
+        .type-option.selected { border-color: #2E7D32; background: #e8f5e9; }
+        .type-option.waste.selected { border-color: #f57c00; background: #fff3e0; }
+        .type-option i { font-size: 32px; margin-bottom: 8px; display: block; }
+        
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); color: var(--text-color); font-size: 14px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #2E7D32; }
+        
+        .btn-primary { width: 100%; background: linear-gradient(135deg, #1B5E20, #4CAF50); color: white; border: none; padding: 14px; border-radius: 40px; font-weight: 600; cursor: pointer; margin-top: 20px; font-size: 16px; transition: transform 0.2s; }
+        .btn-primary:hover { transform: scale(1.02); }
+        
+        .back-btn { position: fixed; top: 20px; right: 20px; background: #2E7D32; color: white; border: none; padding: 12px 20px; border-radius: 40px; cursor: pointer; z-index: 101; font-weight: bold; }
+        .back-btn:hover { background: #1B5E20; }
+        
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #2E7D32; color: white; padding: 12px 24px; border-radius: 40px; z-index: 9999; animation: slideUp 0.3s; display: flex; align-items: center; gap: 8px; }
+        @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        
+        .camera-option { margin-top: 12px; display: flex; gap: 12px; justify-content: center; }
+        .camera-btn { background: #f0f0f0; border: none; padding: 8px 16px; border-radius: 40px; cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+        body.dark .camera-btn { background: #333; color: white; }
+    </style>
+</head>
+<body>
+    <!-- Top Bar with Language & Theme -->
+    <div class="top-bar">
+        <div class="lang-selector">
+            <i class="fas fa-language"></i>
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="hi">हिंदी</option>
+                <option value="mr">मराठी</option>
+                <option value="ta">தமிழ்</option>
+                <option value="gu">ગુજરાતી</option>
+                <option value="ur">اردو</option>
+            </select>
+        </div>
+        <div class="theme-toggle" onclick="toggleTheme()">
+            <i class="fas fa-moon" id="themeIcon"></i>
+        </div>
+    </div>
+    
+    <div class="app-header">
+        <div class="logo"><i class="fas fa-leaf"></i><span>Farm To Home</span></div>
+        <i class="fas fa-arrow-left" style="cursor: pointer; font-size: 20px;" onclick="window.location.href='waste-marketplace.html'"></i>
+    </div>
+    <button class="back-btn" onclick="window.location.href='waste-marketplace.html'"><i class="fas fa-store"></i> <span id="viewMarketplaceBtn">View Marketplace</span></button>
+    
+    <div class="form-container">
+        <div class="form-card">
+            <h2><i class="fas fa-plus-circle"></i> <span id="pageTitle">Add New Product</span></h2>
+            
+            <!-- Product Type Selector -->
+            <div class="product-type-selector">
+                <div class="type-option" onclick="selectProductType('fresh')" id="freshType">
+                    <i class="fas fa-apple-alt"></i>
+                    <span id="freshTypeText">Fresh Produce</span>
+                </div>
+                <div class="type-option" onclick="selectProductType('waste')" id="wasteType">
+                    <i class="fas fa-recycle"></i>
+                    <span id="wasteTypeText">Waste / Byproduct</span>
+                </div>
+            </div>
+            
+            <form id="addProductForm">
+                <!-- Image Upload Section -->
+                <div class="image-upload-container">
+                    <label id="imageLabel">Product Image</label>
+                    <div class="image-preview" id="imagePreview" onclick="document.getElementById('imageInput').click()">
+                        <i class="fas fa-camera"></i>
+                        <span id="tapToAddText">Tap to add photo</span>
+                        <button type="button" class="remove-image" id="removeImageBtn" onclick="removeImage(event)"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="camera-option">
+                        <button type="button" class="camera-btn" onclick="document.getElementById('imageInput').click()">
+                            <i class="fas fa-image"></i> <span id="galleryBtnText">Gallery</span>
+                        </button>
+                        <button type="button" class="camera-btn" id="cameraBtn">
+                            <i class="fas fa-camera"></i> <span id="cameraBtnText">Camera</span>
+                        </button>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/*" capture="environment" style="display: none;">
+                </div>
+                
+                <div class="form-group">
+                    <label id="productNameLabel">Product Name *</label>
+                    <input type="text" id="productName" placeholder="e.g., Fresh Tomatoes / Wheat Straw" required>
+                </div>
+                
+                <div class="form-group">
+                    <label id="categoryLabel">Category *</label>
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label id="quantityLabel">Quantity *</label>
+                    <input type="number" id="productQuantity" placeholder="e.g., 50" required>
+                </div>
+                
+                <div class="form-group">
+                    <label id="unitLabel">Unit</label>
+                    <select id="productUnit">
+                        <option value="kg">Kilogram (kg)</option>
+                        <option value="dozen">Dozen</option>
+                        <option value="bale">Bale</option>
+                        <option value="litre">Litre</option>
+                        <option value="piece">Piece</option>
+                        <option value="box">Box</option>
+                        <option value="bunch">Bunch</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label id="priceLabel">Price (₹ per unit) *</label>
+                    <input type="number" id="productPrice" placeholder="e.g., 32" required>
+                </div>
+                
+                <div class="form-group">
+                    <label id="descriptionLabel">Description</label>
+                    <textarea id="productDescription" rows="2" placeholder="Describe your product..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label id="farmerNameLabel">Your Name / Farm Name</label>
+                    <input type="text" id="farmerName" value="Local Farmer">
+                </div>
+                
+                <div class="form-group">
+                    <label id="contactLabel">Contact Number</label>
+                    <input type="tel" id="contactNumber" placeholder="9876543210">
+                </div>
+                
+                <button type="submit" class="btn-primary"><i class="fas fa-cloud-upload-alt"></i> <span id="listProductBtn">List Product</span></button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // ========== MULTI-LANGUAGE TRANSLATIONS ==========
+        const translations = {
+            en: {
+                viewMarketplace: "View Marketplace",
+                pageTitle: "Add New Product",
+                freshType: "Fresh Produce",
+                wasteType: "Waste / Byproduct",
+                imageLabel: "Product Image",
+                tapToAdd: "Tap to add photo",
+                galleryBtn: "Gallery",
+                cameraBtn: "Camera",
+                productNameLabel: "Product Name *",
+                categoryLabel: "Category *",
+                quantityLabel: "Quantity *",
+                unitLabel: "Unit",
+                priceLabel: "Price (₹ per unit) *",
+                descriptionLabel: "Description",
+                farmerNameLabel: "Your Name / Farm Name",
+                contactLabel: "Contact Number",
+                listProductBtn: "List Product",
+                selectCategory: "Select Category",
+                vegetables: "🥬 Vegetables",
+                fruits: "🍎 Fruits",
+                dairy: "🥛 Dairy",
+                grains: "🌾 Grains",
+                herbs: "🌿 Herbs",
+                vegetableWaste: "🥬 Vegetable Waste",
+                fruitWaste: "🍎 Fruit Waste",
+                cropResidue: "🌾 Crop Residue",
+                compost: "🪴 Compost/Manure",
+                otherWaste: "♻️ Other Waste",
+                successMsg: "✅ Product listed successfully!",
+                errorName: "Please enter product name",
+                errorCategory: "Please select a category",
+                errorQuantity: "Please enter valid quantity",
+                errorPrice: "Please enter valid price"
+            },
+            hi: {
+                viewMarketplace: "बाज़ार देखें",
+                pageTitle: "नया उत्पाद जोड़ें",
+                freshType: "ताजा उपज",
+                wasteType: "अपशिष्ट / उपोत्पाद",
+                imageLabel: "उत्पाद छवि",
+                tapToAdd: "फोटो जोड़ने के लिए टैप करें",
+                galleryBtn: "गैलरी",
+                cameraBtn: "कैमरा",
+                productNameLabel: "उत्पाद का नाम *",
+                categoryLabel: "श्रेणी *",
+                quantityLabel: "मात्रा *",
+                unitLabel: "इकाई",
+                priceLabel: "मूल्य (₹ प्रति इकाई) *",
+                descriptionLabel: "विवरण",
+                farmerNameLabel: "आपका नाम / फार्म का नाम",
+                contactLabel: "संपर्क नंबर",
+                listProductBtn: "उत्पाद सूचीबद्ध करें",
+                selectCategory: "श्रेणी चुनें",
+                vegetables: "🥬 सब्जियाँ",
+                fruits: "🍎 फल",
+                dairy: "🥛 डेयरी",
+                grains: "🌾 अनाज",
+                herbs: "🌿 जड़ी-बूटियाँ",
+                vegetableWaste: "🥬 सब्जी अपशिष्ट",
+                fruitWaste: "🍎 फल अपशिष्ट",
+                cropResidue: "🌾 फसल अवशेष",
+                compost: "🪴 खाद/उर्वरक",
+                otherWaste: "♻️ अन्य अपशिष्ट",
+                successMsg: "✅ उत्पाद सफलतापूर्वक सूचीबद्ध!",
+                errorName: "कृपया उत्पाद का नाम दर्ज करें",
+                errorCategory: "कृपया एक श्रेणी चुनें",
+                errorQuantity: "कृपया मान्य मात्रा दर्ज करें",
+                errorPrice: "कृपया मान्य मूल्य दर्ज करें"
+            },
+            mr: {
+                viewMarketplace: "बाजार पहा",
+                pageTitle: "नवीन उत्पादन जोडा",
+                freshType: "ताजी उत्पादने",
+                wasteType: "कचरा / उपउत्पादन",
+                imageLabel: "उत्पादन प्रतिमा",
+                tapToAdd: "फोटो जोडण्यासाठी टॅप करा",
+                galleryBtn: "गॅलरी",
+                cameraBtn: "कॅमेरा",
+                productNameLabel: "उत्पादनाचे नाव *",
+                categoryLabel: "वर्ग *",
+                quantityLabel: "प्रमाण *",
+                unitLabel: "एकक",
+                priceLabel: "किंमत (₹ प्रति एकक) *",
+                descriptionLabel: "वर्णन",
+                farmerNameLabel: "तुमचे नाव / शेताचे नाव",
+                contactLabel: "संपर्क क्रमांक",
+                listProductBtn: "उत्पादन सूचीबद्ध करा",
+                selectCategory: "वर्ग निवडा",
+                vegetables: "🥬 भाज्या",
+                fruits: "🍎 फळे",
+                dairy: "🥛 दुग्धजन्य",
+                grains: "🌾 धान्य",
+                herbs: "🌿 औषधी वनस्पती",
+                vegetableWaste: "🥬 भाजीपाला कचरा",
+                fruitWaste: "🍎 फळांचा कचरा",
+                cropResidue: "🌾 पीक अवशेष",
+                compost: "🪴 कंपोस्ट/खत",
+                otherWaste: "♻️ इतर कचरा",
+                successMsg: "✅ उत्पादन यशस्वीरित्या सूचीबद्ध!",
+                errorName: "कृपया उत्पादनाचे नाव प्रविष्ट करा",
+                errorCategory: "कृपया एक वर्ग निवडा",
+                errorQuantity: "कृपया वैध प्रमाण प्रविष्ट करा",
+                errorPrice: "कृपया वैध किंमत प्रविष्ट करा"
+            },
+            ta: {
+                viewMarketplace: "சந்தையைக் காண்க",
+                pageTitle: "புதிய தயாரிப்பைச் சேர்க்கவும்",
+                freshType: "புதிய பொருட்கள்",
+                wasteType: "கழிவு / துணைப் பொருட்கள்",
+                imageLabel: "தயாரிப்பு படம்",
+                tapToAdd: "புகைப்படம் சேர்க்க தட்டவும்",
+                galleryBtn: "கேலரி",
+                cameraBtn: "கேமரா",
+                productNameLabel: "தயாரிப்பு பெயர் *",
+                categoryLabel: "வகை *",
+                quantityLabel: "அளவு *",
+                unitLabel: "அலகு",
+                priceLabel: "விலை (₹ ஒரு அலகுக்கு) *",
+                descriptionLabel: "விளக்கம்",
+                farmerNameLabel: "உங்கள் பெயர் / பண்ணை பெயர்",
+                contactLabel: "தொடர்பு எண்",
+                listProductBtn: "தயாரிப்பைப் பட்டியலிடுக",
+                selectCategory: "வகையைத் தேர்ந்தெடுக்கவும்",
+                vegetables: "🥬 காய்கறிகள்",
+                fruits: "🍎 பழங்கள்",
+                dairy: "🥛 பால் பொருட்கள்",
+                grains: "🌾 தானியங்கள்",
+                herbs: "🌿 மூலிகைகள்",
+                vegetableWaste: "🥬 காய்கறி கழிவு",
+                fruitWaste: "🍎 பழ கழிவு",
+                cropResidue: "🌾 பயிர் எச்சம்",
+                compost: "🪴 உரம்/எரு",
+                otherWaste: "♻️ பிற கழிவு",
+                successMsg: "✅ தயாரிப்பு வெற்றிகரமாகப் பட்டியலிடப்பட்டது!",
+                errorName: "தயாரிப்பு பெயரை உள்ளிடவும்",
+                errorCategory: "ஒரு வகையைத் தேர்ந்தெடுக்கவும்",
+                errorQuantity: "செல்லுபடியாகும் அளவை உள்ளிடவும்",
+                errorPrice: "செல்லுபடியாகும் விலையை உள்ளிடவும்"
+            },
+            gu: {
+                viewMarketplace: "બજાર જુઓ",
+                pageTitle: "નવું ઉત્પાદન ઉમેરો",
+                freshType: "તાજા ઉત્પાદનો",
+                wasteType: "કચરો / ઉપ-ઉત્પાદન",
+                imageLabel: "ઉત્પાદન છબી",
+                tapToAdd: "ફોટો ઉમેરવા માટે ટેપ કરો",
+                galleryBtn: "ગેલેરી",
+                cameraBtn: "કેમેરા",
+                productNameLabel: "ઉત્પાદન નામ *",
+                categoryLabel: "શ્રેણી *",
+                quantityLabel: "જથ્થો *",
+                unitLabel: "એકમ",
+                priceLabel: "કિંમત (₹ પ્રતિ એકમ) *",
+                descriptionLabel: "વર્ણન",
+                farmerNameLabel: "તમારું નામ / ફાર્મ નામ",
+                contactLabel: "સંપર્ક નંબર",
+                listProductBtn: "ઉત્પાદન યાદી કરો",
+                selectCategory: "શ્રેણી પસંદ કરો",
+                vegetables: "🥬 શાકભાજી",
+                fruits: "🍎 ફળો",
+                dairy: "🥛 ડેરી",
+                grains: "🌾 અનાજ",
+                herbs: "🌿 જડીબુટ્ટીઓ",
+                vegetableWaste: "🥬 શાકભાજીનો કચરો",
+                fruitWaste: "🍎 ફળોનો કચરો",
+                cropResidue: "🌾 પાકનો કચરો",
+                compost: "🪴 ખાતર",
+                otherWaste: "♻️ અન્ય કચરો",
+                successMsg: "✅ ઉત્પાદન સફળતાપૂર્વક યાદી થયું!",
+                errorName: "કૃપા કરી ઉત્પાદન નામ દાખલ કરો",
+                errorCategory: "કૃપા કરી એક શ્રેણી પસંદ કરો",
+                errorQuantity: "કૃપા કરી માન્ય જથ્થો દાખલ કરો",
+                errorPrice: "કૃપા કરી માન્ય કિંમત દાખલ કરો"
+            },
+            ur: {
+                viewMarketplace: "مارکیٹ دیکھیں",
+                pageTitle: "نیا پروڈکٹ شامل کریں",
+                freshType: "تازہ پیداوار",
+                wasteType: "فضلہ / ضمنی پیداوار",
+                imageLabel: "پروڈکٹ کی تصویر",
+                tapToAdd: "تصویر شامل کرنے کے لیے تھپتھپائیں",
+                galleryBtn: "گیلری",
+                cameraBtn: "کیمرہ",
+                productNameLabel: "پروڈکٹ کا نام *",
+                categoryLabel: "زمرو *",
+                quantityLabel: "مقدار *",
+                unitLabel: "اکائی",
+                priceLabel: "قیمت (₹ فی اکائی) *",
+                descriptionLabel: "تفصیل",
+                farmerNameLabel: "آپ کا نام / فارم کا نام",
+                contactLabel: "رابطہ نمبر",
+                listProductBtn: "پروڈکٹ کی فہرست بنائیں",
+                selectCategory: "زمرہ منتخب کریں",
+                vegetables: "🥬 سبزیاں",
+                fruits: "🍎 پھل",
+                dairy: "🥛 ڈیری",
+                grains: "🌾 اناج",
+                herbs: "🌿 جڑی بوٹیاں",
+                vegetableWaste: "🥬 سبزیوں کا فضلہ",
+                fruitWaste: "🍎 پھلوں کا فضلہ",
+                cropResidue: "🌾 فصل کی باقیات",
+                compost: "🪴 کھاد",
+                otherWaste: "♻️ دیگر فضلہ",
+                successMsg: "✅ پروڈکٹ کامیابی سے درج ہوگئی!",
+                errorName: "براہ کرم پروڈکٹ کا نام درج کریں",
+                errorCategory: "براہ کرم ایک زمرہ منتخب کریں",
+                errorQuantity: "براہ کرم درست مقدار درج کریں",
+                errorPrice: "براہ کرم درست قیمت درج کریں"
+            }
+        };
+        
+        let currentLang = localStorage.getItem('addproduct_lang') || 'en';
+        let selectedType = 'fresh';
+        let uploadedImageData = null;
+        
+        // Apply language to all UI elements
+        function applyLanguage() {
+            const t = translations[currentLang];
+            if (!t) return;
+            
+            document.getElementById('viewMarketplaceBtn').innerText = t.viewMarketplace;
+            document.getElementById('pageTitle').innerText = t.pageTitle;
+            document.getElementById('freshTypeText').innerText = t.freshType;
+            document.getElementById('wasteTypeText').innerText = t.wasteType;
+            document.getElementById('imageLabel').innerText = t.imageLabel;
+            document.getElementById('tapToAddText').innerText = t.tapToAdd;
+            document.getElementById('galleryBtnText').innerText = t.galleryBtn;
+            document.getElementById('cameraBtnText').innerText = t.cameraBtn;
+            document.getElementById('productNameLabel').innerText = t.productNameLabel;
+            document.getElementById('categoryLabel').innerText = t.categoryLabel;
+            document.getElementById('quantityLabel').innerText = t.quantityLabel;
+            document.getElementById('unitLabel').innerText = t.unitLabel;
+            document.getElementById('priceLabel').innerText = t.priceLabel;
+            document.getElementById('descriptionLabel').innerText = t.descriptionLabel;
+            document.getElementById('farmerNameLabel').innerText = t.farmerNameLabel;
+            document.getElementById('contactLabel').innerText = t.contactLabel;
+            document.getElementById('listProductBtn').innerText = t.listProductBtn;
+            
+            // Update placeholders
+            document.getElementById('productName').placeholder = t.productNameLabel.replace(' *', '');
+            document.getElementById('productQuantity').placeholder = "e.g., 50";
+            document.getElementById('productPrice').placeholder = "e.g., 32";
+            document.getElementById('productDescription').placeholder = "Describe your product...";
+            document.getElementById('contactNumber').placeholder = "9876543210";
+            
+            // Update category options based on current type
+            updateCategoryOptions();
+        }
+        
+        function updateCategoryOptions() {
+            const t = translations[currentLang];
+            const categorySelect = document.getElementById('productCategory');
+            
+            if (selectedType === 'fresh') {
+                categorySelect.innerHTML = `
+                    <option value="">${t.selectCategory}</option>
+                    <option value="Vegetables">${t.vegetables}</option>
+                    <option value="Fruits">${t.fruits}</option>
+                    <option value="Dairy">${t.dairy}</option>
+                    <option value="Grains">${t.grains}</option>
+                    <option value="Herbs">${t.herbs}</option>
+                `;
+            } else {
+                categorySelect.innerHTML = `
+                    <option value="">${t.selectCategory}</option>
+                    <option value="Vegetable Waste">${t.vegetableWaste}</option>
+                    <option value="Fruit Waste">${t.fruitWaste}</option>
+                    <option value="Crop Residue">${t.cropResidue}</option>
+                    <option value="Compost">${t.compost}</option>
+                    <option value="Other Waste">${t.otherWaste}</option>
+                `;
+            }
+        }
+        
+        // Image Upload Handling
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    uploadedImageData = ev.target.result;
+                    imagePreview.innerHTML = `
+                        <img src="${uploadedImageData}" style="width:100%; height:100%; object-fit:cover;">
+                        <button type="button" class="remove-image" onclick="removeImage(event)"><i class="fas fa-times"></i></button>
+                    `;
+                    imagePreview.style.border = "none";
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        const cameraBtn = document.getElementById('cameraBtn');
+        if (cameraBtn) {
+            cameraBtn.addEventListener('click', function() {
+                imageInput.setAttribute('capture', 'environment');
+                imageInput.click();
+            });
+        }
+        
+        function removeImage(event) {
+            event.stopPropagation();
+            uploadedImageData = null;
+            imageInput.value = '';
+            const t = translations[currentLang];
+            imagePreview.innerHTML = `
+                <i class="fas fa-camera"></i>
+                <span>${t.tapToAdd}</span>
+                <button type="button" class="remove-image" id="removeImageBtn" onclick="removeImage(event)"><i class="fas fa-times"></i></button>
+            `;
+            imagePreview.style.border = "2px dashed var(--border-color)";
+        }
+        
+        function selectProductType(type) {
+            selectedType = type;
+            document.getElementById('freshType').classList.remove('selected');
+            document.getElementById('wasteType').classList.remove('selected');
+            document.getElementById('wasteType').classList.remove('waste');
+            document.getElementById(`${type}Type`).classList.add('selected');
+            if (type === 'waste') document.getElementById('wasteType').classList.add('waste');
+            updateCategoryOptions();
+        }
+        
+        function showToast(msg, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> ${msg}`;
+            toast.style.background = isError ? '#f44336' : '#2E7D32';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function getDefaultImage(type, category) {
+            if (type === 'fresh') {
+                const freshImages = {
+                    'Vegetables': 'https://cdn-icons-png.flaticon.com/512/219/219496.png',
+                    'Fruits': 'https://cdn-icons-png.flaticon.com/512/415/415693.png',
+                    'Dairy': 'https://cdn-icons-png.flaticon.com/512/3081/3081559.png'
+                };
+                return freshImages[category] || 'https://cdn-icons-png.flaticon.com/512/1163/1163451.png';
+            } else {
+                const wasteImages = {
+                    'Vegetable Waste': 'https://cdn-icons-png.flaticon.com/512/2942/2942701.png',
+                    'Crop Residue': 'https://cdn-icons-png.flaticon.com/512/2936/2936808.png',
+                    'Compost': 'https://cdn-icons-png.flaticon.com/512/2942/2942703.png'
+                };
+                return wasteImages[category] || 'https://cdn-icons-png.flaticon.com/512/518/518713.png';
+            }
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('addproduct_darkMode', document.body.classList.contains('dark') ? 'enabled' : 'disabled');
+            const icon = document.getElementById('themeIcon');
+            if (document.body.classList.contains('dark')) {
+                icon.className = 'fas fa-sun';
+            } else {
+                icon.className = 'fas fa-moon';
+            }
+        }
+        
+        document.getElementById('addProductForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const t = translations[currentLang];
+            
+            const name = document.getElementById('productName').value.trim();
+            const category = document.getElementById('productCategory').value;
+            const quantity = document.getElementById('productQuantity').value;
+            const unit = document.getElementById('productUnit').value;
+            const price = document.getElementById('productPrice').value;
+            const description = document.getElementById('productDescription').value;
+            const farmer = document.getElementById('farmerName').value.trim() || 'Local Farmer';
+            const contact = document.getElementById('contactNumber').value.trim() || '9876543210';
+            
+            if (!name) { showToast(t.errorName, true); return; }
+            if (!category) { showToast(t.errorCategory, true); return; }
+            if (!quantity || quantity <= 0) { showToast(t.errorQuantity, true); return; }
+            if (!price || price <= 0) { showToast(t.errorPrice, true); return; }
+            
+            const productImage = uploadedImageData || getDefaultImage(selectedType, category);
+            
+            const newProduct = {
+                id: Date.now(),
+                name: name,
+                type: selectedType,
+                category: category,
+                quantity: parseFloat(quantity),
+                unit: unit,
+                price: parseFloat(price),
+                description: description || (selectedType === 'fresh' ? 'Fresh farm produce' : 'Agricultural byproduct - reduce waste'),
+                farmer: farmer,
+                contact: contact,
+                image: productImage,
+                date: new Date().toISOString().split('T')[0]
+            };
+            
+            let existingProducts = JSON.parse(localStorage.getItem('marketplace_products')) || [];
+            existingProducts.unshift(newProduct);
+            localStorage.setItem('marketplace_products', JSON.stringify(existingProducts));
+            
+            showToast(t.successMsg);
+            
+            document.getElementById('addProductForm').reset();
+            removeImage({ stopPropagation: () => {} });
+            selectProductType('fresh');
+            uploadedImageData = null;
+            
+            setTimeout(() => {
+                window.location.href = 'waste-marketplace.html';
+            }, 1500);
+        });
+        
+        // Language change handler
+        document.getElementById('languageSelect').addEventListener('change', (e) => {
+            currentLang = e.target.value;
+            localStorage.setItem('addproduct_lang', currentLang);
+            applyLanguage();
+        });
+        
+        // Initialize
+        const savedTheme = localStorage.getItem('addproduct_darkMode');
+        if (savedTheme === 'enabled') {
+            document.body.classList.add('dark');
+            document.getElementById('themeIcon').className = 'fas fa-sun';
+        }
+        
+        document.getElementById('languageSelect').value = currentLang;
+        applyLanguage();
+        selectProductType('fresh');
+        
+        window.selectProductType = selectProductType;
+        window.removeImage = removeImage;
+        window.toggleTheme = toggleTheme;
+    </script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="language-urdu.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>My Orders - Farm To Home</title>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('darkMode');
+            if (savedTheme === 'enabled') {
+                document.documentElement.classList.add('dark');
+                document.body.classList.add('dark');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-color: #F5F5F5; --text-color: #333; --card-bg: white; --border-color: #e0e0e0; --shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        body.dark { --bg-color: #121212; --text-color: #e0e0e0; --card-bg: #1e1e1e; --border-color: #333; --shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg-color); color: var(--text-color); padding-bottom: 70px; transition: all 0.3s; }
+        
+        .app-header { background: var(--card-bg); padding: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 8px; }
+        .logo i { font-size: 24px; color: #2E7D32; }
+        .logo span { font-weight: 700; font-size: 18px; color: #1B5E20; }
+        
+        .orders-main { padding: 16px; max-width: 600px; margin: 0 auto; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; background: var(--card-bg); padding: 8px; border-radius: 60px; }
+        .tab-btn { flex: 1; padding: 10px; border: none; background: none; border-radius: 40px; font-weight: 600; cursor: pointer; color: var(--text-color); transition: all 0.3s; }
+        .tab-btn.active { background: #2E7D32; color: white; }
+        
+        .order-card { background: var(--card-bg); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
+        .order-header { display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
+        .order-status { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .status-pending { background: #FFF3E0; color: #FF9800; }
+        .status-processing { background: #E3F2FD; color: #2196F3; }
+        .status-delivered { background: #E8F5E9; color: #4CAF50; }
+        .order-item { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
+        .order-item:last-child { border-bottom: none; }
+        .order-item-img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; background: #E8F5E9; }
+        .order-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; }
+        .track-btn { background: none; border: 1px solid #2E7D32; color: #2E7D32; padding: 8px 16px; border-radius: 40px; font-weight: 600; cursor: pointer; }
+        .empty-orders { text-align: center; padding: 60px 20px; background: var(--card-bg); border-radius: 20px; }
+        
+        /* BOTTOM NAVIGATION - MIC IN CENTER (LARGER) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 16px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+            max-width: 600px;
+            margin: 0 auto;
+            z-index: 100;
+        }
+        .bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #999;
+            text-decoration: none;
+            font-size: 11px;
+            transition: all 0.2s;
+            flex: 1;
+        }
+        .bottom-nav a i { font-size: 22px; }
+        .bottom-nav a.active { color: #2E7D32; }
+        
+        /* BIG MIC BUTTON IN CENTER */
+        .mic-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+            cursor: pointer;
+            position: relative;
+            top: -8px;
+        }
+        .mic-icon-circle {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #1B5E20, #4CAF50);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+            transition: all 0.3s ease;
+        }
+        .mic-icon-circle i { font-size: 28px; color: white; }
+        .mic-nav-btn.listening .mic-icon-circle {
+            background: linear-gradient(135deg, #f44336, #ff9800);
+            animation: micPulse 1.5s infinite;
+        }
+        @keyframes micPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .lang-selector { background: var(--card-bg); border-radius: 60px; padding: 8px 12px; margin-bottom: 16px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+        .lang-selector select { background: transparent; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 40px; color: var(--text-color); cursor: pointer; }
+        .theme-toggle-icon { cursor: pointer; font-size: 20px; margin-left: 8px; }
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #4CAF50; color: white; padding: 12px 20px; border-radius: 40px; z-index: 9999; animation: slideUp 0.3s; }
+        @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        
+        .voice-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 2000;
+        }
+        .voice-wave { width: 120px; height: 120px; border-radius: 50%; background: #4CAF50; animation: wave 1.5s infinite; margin: 20px auto; display: flex; align-items: center; justify-content: center; }
+        @keyframes wave { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .voice-wave i { font-size: 50px; color: white; }
+        .voice-close { margin-top: 20px; padding: 10px 20px; background: #4CAF50; border: none; border-radius: 40px; color: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <div class="logo"><i class="fas fa-leaf"></i><span>Farm To Home</span></div>
+        <div style="display: flex; gap: 16px; align-items: center;">
+            <i class="fas fa-moon theme-toggle-icon" onclick="toggleTheme()" id="themeIcon"></i>
+            <i class="fas fa-arrow-left" style="cursor: pointer; font-size: 20px;" onclick="window.location.href='home.html'"></i>
+        </div>
+    </div>
+    
+    <main class="orders-main">
+        <div class="lang-selector">
+            <i class="fas fa-language"></i>
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="hi">हिंदी</option>
+                <option value="mr">मराठी</option>
+                <option value="ta">தமிழ்</option>
+                <option value="gu">ગુજરાતી</option>
+            </select>
+        </div>
+        <h2 id="ordersTitle" style="margin-bottom: 16px; color: #1B5E20;">My Orders</h2>
+        <div class="tabs">
+            <button class="tab-btn active" data-status="all" id="allTab">All</button>
+            <button class="tab-btn" data-status="pending" id="pendingTab">Pending</button>
+            <button class="tab-btn" data-status="processing" id="processingTab">Processing</button>
+            <button class="tab-btn" data-status="delivered" id="deliveredTab">Delivered</button>
+        </div>
+        <div id="ordersList"></div>
+    </main>
+    
+    <!-- BOTTOM NAVIGATION WITH BIG MIC IN CENTER -->
+    <div class="bottom-nav">
+        <a href="home.html"><i class="fas fa-home"></i><span id="homeNav">Home</span></a>
+        <a href="farmers.html"><i class="fas fa-map-marked-alt"></i><span id="mapNav">Map</span></a>
+        <div class="mic-nav-btn" id="micNavBtn" onclick="startVoiceSearch()">
+            <div class="mic-icon-circle"><i class="fas fa-microphone"></i></div>
+            <span id="micNavLabel">Voice</span>
+        </div>
+        <a href="cart.html"><i class="fas fa-shopping-cart"></i><span id="cartNav">Cart</span></a>
+        <a href="profile.html"><i class="fas fa-user"></i><span id="profileNav">Profile</span></a>
+    </div>
+    
+    <script>
+        const translations = {
+            en: { ordersTitle: "My Orders", all: "All", pending: "Pending", processing: "Processing", delivered: "Delivered", noOrders: "No orders found", startShopping: "Start Shopping", track: "Track Order", total: "Total", home: "Home", map: "Map", cart: "Cart", profile: "Profile", micLabel: "Voice", voiceListening: "Listening... Speak now", voiceCancel: "Cancel", voiceError: "Voice not recognized" },
+            hi: { ordersTitle: "मेरे ऑर्डर", all: "सभी", pending: "लंबित", processing: "प्रक्रियाधीन", delivered: "वितरित", noOrders: "कोई ऑर्डर नहीं मिला", startShopping: "खरीदारी शुरू करें", track: "ऑर्डर ट्रैक करें", total: "कुल", home: "होम", map: "नक्शा", cart: "कार्ट", profile: "प्रोफाइल", micLabel: "आवाज", voiceListening: "सुन रहा हूँ... अब बोलें", voiceCancel: "रद्द करें", voiceError: "आवाज़ पहचान नहीं आई" },
+            mr: { ordersTitle: "माझे ऑर्डर", all: "सर्व", pending: "प्रलंबित", processing: "प्रक्रियेत", delivered: "वितरित", noOrders: "कोणतेही ऑर्डर सापडले नाहीत", startShopping: "खरेदी सुरू करा", track: "ऑर्डर ट्रॅक करा", total: "एकूण", home: "मुख्यपृष्ठ", map: "नकाशा", cart: "कार्ट", profile: "प्रोफाइल", micLabel: "आवाज", voiceListening: "ऐकतोय... आता बोला", voiceCancel: "रद्द करा", voiceError: "आवाज ओळखला नाही" },
+            ta: { ordersTitle: "என் ஆர்டர்கள்", all: "அனைத்தும்", pending: "நிலுவையில்", processing: "செயலாக்கத்தில்", delivered: "வழங்கப்பட்டது", noOrders: "ஆர்டர்கள் எதுவும் கிடைக்கவில்லை", startShopping: "ஷாப்பிங் தொடங்கு", track: "ஆர்டரைக் கண்காணி", total: "மொத்தம்", home: "முகப்பு", map: "வரைபடம்", cart: "வண்டி", profile: "சுயவிவரம்", micLabel: "குரல்", voiceListening: "கேட்கிறேன்... இப்போது பேசுங்கள்", voiceCancel: "ரத்துசெய்", voiceError: "குரலை அடையாளம் காண முடியவில்லை" },
+            gu: { ordersTitle: "મારા ઓર્ડર્સ", all: "બધા", pending: "બાકી", processing: "પ્રક્રિયા હેઠળ", delivered: "વિતરિત", noOrders: "કોઈ ઓર્ડર મળ્યા નથી", startShopping: "શોપિંગ શરૂ કરો", track: "ઓર્ડર ટ્રેક કરો", total: "કુલ", home: "હોમ", map: "નકશો", cart: "કાર્ટ", profile: "પ્રોફાઇલ", micLabel: "અવાજ", voiceListening: "સાંભળી રહ્યું છે... હવે બોલો", voiceCancel: "રદ કરો", voiceError: "અવાજ ઓળખાયો નહીં" }
+        };
+        
+        let currentLang = localStorage.getItem('language') || 'en';
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+        let currentStatus = 'all';
+        let recognition = null;
+        
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.onstart = () => document.getElementById('micNavBtn').classList.add('listening');
+                recognition.onresult = (event) => { handleVoiceSearch(event.results[0][0].transcript); };
+                recognition.onerror = () => showToast(translations[currentLang].voiceError);
+                recognition.onend = () => document.getElementById('micNavBtn').classList.remove('listening');
+                return true;
+            } else { showToast('Voice not supported'); return false; }
+        }
+        
+        function startVoiceSearch() {
+            if (!recognition && !initSpeechRecognition()) return;
+            recognition.lang = 'en-US';
+            recognition.start();
+            showVoiceModal();
+        }
+        
+        function showVoiceModal() {
+            let modal = document.getElementById('voiceModal');
+            if(modal) modal.remove();
+            modal = document.createElement('div');
+            modal.id = 'voiceModal';
+            modal.className = 'voice-modal';
+            modal.innerHTML = `<div style="text-align:center;color:white"><div class="voice-wave"><i class="fas fa-microphone"></i></div><p>${translations[currentLang].voiceListening}</p><button class="voice-close" onclick="document.getElementById('voiceModal')?.remove(); recognition?.stop();">${translations[currentLang].voiceCancel}</button></div>`;
+            document.body.appendChild(modal);
+        }
+        
+        function handleVoiceSearch(transcript) {
+            document.getElementById('voiceModal')?.remove();
+            showToast(`Searched: "${transcript}"`);
+            window.location.href = 'home.html?search=' + encodeURIComponent(transcript);
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark') ? 'enabled' : 'disabled');
+            const icon = document.getElementById('themeIcon');
+            if(icon) icon.className = document.body.classList.contains('dark') ? 'fas fa-sun theme-toggle-icon' : 'fas fa-moon theme-toggle-icon';
+        }
+        
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function applyLanguage() {
+            const t = translations[currentLang];
+            if(!t) return;
+            document.getElementById('ordersTitle').textContent = t.ordersTitle;
+            document.getElementById('allTab').textContent = t.all;
+            document.getElementById('pendingTab').textContent = t.pending;
+            document.getElementById('processingTab').textContent = t.processing;
+            document.getElementById('deliveredTab').textContent = t.delivered;
+            document.getElementById('homeNav').textContent = t.home;
+            document.getElementById('mapNav').textContent = t.map;
+            document.getElementById('cartNav').textContent = t.cart;
+            document.getElementById('profileNav').textContent = t.profile;
+            document.getElementById('micNavLabel').textContent = t.micLabel;
+            loadOrders();
+        }
+        
+        function loadOrders() {
+            const container = document.getElementById('ordersList');
+            const t = translations[currentLang];
+            let filtered = currentStatus === 'all' ? orders : orders.filter(o => o.status === currentStatus);
+            
+            if(filtered.length === 0) {
+                container.innerHTML = `<div class="empty-orders"><i class="fas fa-box-open"></i><h3>${t.noOrders}</h3><button class="track-btn" onclick="window.location.href='home.html'">${t.startShopping}</button></div>`;
+                return;
+            }
+            
+            container.innerHTML = filtered.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <span class="order-id">#${order.id}</span>
+                        <span class="order-status status-${order.status}">${order.status.toUpperCase()}</span>
+                    </div>
+                    ${order.items.map(item => `
+                        <div class="order-item">
+                            <img src="${item.image}" class="order-item-img">
+                            <div>
+                                <strong>${item.name}</strong><br>
+                                Qty: ${item.quantity || 1}<br>
+                                ₹${item.price * (item.quantity || 1)}
+                            </div>
+                        </div>
+                    `).join('')}
+                    <div class="order-footer">
+                        <div><strong>${t.total}: ₹${order.total}</strong></div>
+                        <button class="track-btn" onclick="trackOrder('${order.id}')">${t.track}</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function trackOrder(id) {
+            showToast(`📍 Tracking order #${id}\n\nGoogle Maps integration for real-time tracking`);
+        }
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentStatus = btn.dataset.status;
+                loadOrders();
+            });
+        });
+        
+        document.getElementById('languageSelect').addEventListener('change', (e) => {
+            currentLang = e.target.value;
+            localStorage.setItem('language', currentLang);
+            applyLanguage();
+        });
+        
+        if(localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark');
+            document.documentElement.classList.add('dark');
+        }
+        document.getElementById('languageSelect').value = currentLang;
+        applyLanguage();
+        initSpeechRecognition();
+        
+        window.trackOrder = trackOrder;
+        window.startVoiceSearch = startVoiceSearch;
+    </script>
+</body>
+</html>

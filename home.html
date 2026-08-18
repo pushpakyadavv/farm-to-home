@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="language-urdu.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Farm To Home - Fresh Produce</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-color: #F5F5F5; --text-color: #333; --card-bg: white; --border-color: #e0e0e0; --shadow: 0 2px 8px rgba(0,0,0,0.08); --mic-color: #4CAF50; }
+        body.dark { --bg-color: #121212; --text-color: #e0e0e0; --card-bg: #1e1e1e; --border-color: #333; --shadow: 0 2px 8px rgba(0,0,0,0.3); --mic-color: #81C784; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg-color); color: var(--text-color); padding-bottom: 70px; transition: all 0.3s; }
+        
+        .app-header { background: var(--card-bg); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; box-shadow: var(--shadow); z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 8px; }
+        .logo i { font-size: 24px; color: #2E7D32; }
+        .logo span { font-weight: 700; font-size: 18px; color: #1B5E20; }
+        
+        .header-actions { display: flex; align-items: center; gap: 16px; }
+        .cart-icon { position: relative; cursor: pointer; font-size: 22px; color: var(--text-color); }
+        .cart-badge { background: #f44336; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; position: absolute; top: -8px; right: -12px; }
+        .theme-toggle-icon { cursor: pointer; font-size: 20px; }
+        
+        .home-main { padding: 16px; max-width: 600px; margin: 0 auto; }
+        .weather-card { background: linear-gradient(135deg, #1B5E20, #2E7D32); border-radius: 20px; padding: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; color: white; cursor: pointer; transition: transform 0.2s; }
+        .weather-card:active { transform: scale(0.99); }
+        .weather-left { display: flex; flex-direction: column; gap: 6px; }
+        .weather-temp { font-size: 28px; font-weight: bold; letter-spacing: 1px; }
+        .weather-desc { font-size: 14px; opacity: 0.9; text-transform: capitalize; }
+        .weather-loc { font-size: 13px; display: flex; align-items: center; gap: 5px; }
+        .weather-right { text-align: right; font-size: 40px; }
+        .weather-refresh { font-size: 12px; margin-top: 8px; opacity: 0.7; display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+        
+        .search-bar { display: flex; align-items: center; background: var(--card-bg); border-radius: 50px; padding: 4px 16px; margin-bottom: 20px; gap: 12px; box-shadow: var(--shadow); }
+        .search-bar input { flex: 1; border: none; padding: 14px 0; background: transparent; color: var(--text-color); outline: none; font-size: 16px; }
+        .search-bar .search-icon { color: #999; font-size: 18px; }
+        .search-mic { color: #4CAF50; font-size: 18px; cursor: pointer; }
+        
+        .mode-switch { background: var(--card-bg); border-radius: 60px; padding: 8px 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+        .switch { position: relative; display: inline-block; width: 52px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; border-radius: 34px; transition: 0.3s; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: 0.3s; }
+        input:checked + .slider { background-color: #2E7D32; }
+        input:checked + .slider:before { transform: translateX(26px); }
+        
+        .categories-scroll { display: flex; gap: 12px; overflow-x: auto; margin-bottom: 24px; padding-bottom: 8px; }
+        .category-card { flex-shrink: 0; width: 80px; text-align: center; cursor: pointer; transition: transform 0.2s; }
+        .category-card.active .category-icon { background: #2E7D32; color: white; box-shadow: 0 4px 12px rgba(46,125,50,0.3); }
+        .category-card.active .category-icon i { color: white; }
+        .category-card.active .category-name { color: #2E7D32; font-weight: bold; }
+        .category-icon { width: 70px; height: 70px; background: var(--card-bg); border-radius: 35px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; box-shadow: var(--shadow); transition: all 0.2s; }
+        .category-icon i { font-size: 28px; color: #2E7D32; }
+        .category-name { font-size: 12px; font-weight: 500; }
+        
+        .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .product-card { background: var(--card-bg); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.2s; }
+        .product-card:active { transform: scale(0.98); }
+        .product-image { position: relative; width: 100%; height: 140px; background: #E8F5E9; }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; }
+        .organic-badge { position: absolute; top: 8px; left: 8px; background: #4CAF50; color: white; font-size: 10px; padding: 4px 8px; border-radius: 20px; display: flex; align-items: center; gap: 4px; }
+        .product-info { padding: 12px; }
+        .product-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .farmer-name { font-size: 11px; color: #888; margin-bottom: 4px; }
+        .price { font-size: 18px; font-weight: 700; color: #2E7D32; margin-bottom: 8px; }
+        .add-cart-btn { width: 100%; background: linear-gradient(135deg, #1B5E20, #4CAF50); color: white; border: none; padding: 8px; border-radius: 40px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); display: flex; justify-content: space-around; align-items: center; padding: 8px 16px; box-shadow: 0 -4px 12px rgba(0,0,0,0.08); max-width: 600px; margin: 0 auto; z-index: 100; }
+        .bottom-nav a { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #999; text-decoration: none; font-size: 11px; transition: all 0.2s; flex: 1; }
+        .bottom-nav a i { font-size: 22px; }
+        .bottom-nav a.active { color: #2E7D32; }
+        .bottom-nav a span { font-size: 10px; }
+        
+        .mic-nav-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #999; text-decoration: none; font-size: 11px; flex: 1; cursor: pointer; position: relative; top: -8px; }
+        .mic-icon-circle { width: 56px; height: 56px; background: linear-gradient(135deg, #1B5E20, #4CAF50); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4); transition: all 0.3s ease; }
+        .mic-icon-circle i { font-size: 28px; color: white; }
+        .mic-nav-btn.listening .mic-icon-circle { background: linear-gradient(135deg, #f44336, #ff9800); animation: micPulse 1.5s infinite; box-shadow: 0 0 20px rgba(244, 67, 54, 0.6); }
+        @keyframes micPulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #4CAF50; color: white; padding: 12px 20px; border-radius: 40px; z-index: 9999; animation: slideUp 0.3s; white-space: nowrap; background: #2E7D32; font-weight: 500; }
+        @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        
+        .lang-selector { background: var(--card-bg); border-radius: 60px; padding: 8px 12px; margin-bottom: 16px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+        .lang-selector select { background: transparent; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 40px; color: var(--text-color); cursor: pointer; }
+        
+        .voice-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 2000; animation: fadeIn 0.3s; }
+        .voice-modal-content { text-align: center; color: white; padding: 40px; }
+        .voice-wave { width: 120px; height: 120px; border-radius: 50%; background: var(--mic-color); animation: voiceWave 1.5s infinite; margin: 20px auto; display: flex; align-items: center; justify-content: center; }
+        .voice-wave i { font-size: 50px; color: white; }
+        @keyframes voiceWave { 0% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(76,175,80,0.7); } 50% { transform: scale(1.2); opacity: 0.8; box-shadow: 0 0 0 20px rgba(76,175,80,0); } 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(76,175,80,0); } }
+        .voice-text { font-size: 24px; margin: 20px 0; }
+        .voice-close { margin-top: 30px; padding: 12px 30px; background: #4CAF50; border: none; border-radius: 40px; color: white; font-size: 16px; cursor: pointer; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .weather-loading { animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { opacity: 0.6; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <div class="logo"><i class="fas fa-leaf"></i><span>Farm To Home</span></div>
+        <div class="header-actions">
+            <i class="fas fa-moon theme-toggle-icon" onclick="toggleTheme()" id="themeIcon"></i>
+            <div class="cart-icon" onclick="window.location.href='cart.html'">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge" id="cartCount">0</span>
+            </div>
+        </div>
+    </div>
+    
+    <main class="home-main">
+        <!-- Weather Card with live data -->
+        <div class="weather-card" id="weatherCard" onclick="refreshWeather()">
+            <div class="weather-left">
+                <div class="weather-temp" id="weatherTemp">--°C</div>
+                <div class="weather-desc" id="weatherDesc">Loading...</div>
+                <div class="weather-loc"><i class="fas fa-map-marker-alt"></i> <span id="weatherLoc">Bhopal</span></div>
+                <div class="weather-refresh"><i class="fas fa-sync-alt"></i> <span>tap to refresh</span></div>
+            </div>
+            <div class="weather-right" id="weatherIcon">
+                <i class="fas fa-cloud-sun"></i>
+            </div>
+        </div>
+        
+        <div class="lang-selector">
+            <i class="fas fa-language"></i>
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="hi">हिंदी</option>
+                <option value="mr">मराठी</option>
+                <option value="ta">தமிழ்</option>
+                <option value="gu">ગુજરાતી</option>
+            </select>
+        </div>
+        
+        <div class="search-bar">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" placeholder="Search fresh produce...">
+            <i class="fas fa-microphone search-mic" onclick="startVoiceSearch()"></i>
+        </div>
+        
+        <div class="categories-section">
+            <div class="categories-scroll" id="categoriesContainer"></div>
+        </div>
+        
+        <div class="products-section">
+            <div class="product-grid" id="productsContainer"></div>
+        </div>
+    </main>
+    
+    <div class="bottom-nav">
+        <a href="home.html" class="active">
+            <i class="fas fa-home"></i>
+            <span id="homeNav">Home</span>
+        </a>
+        <a href="farmers.html">
+            <i class="fas fa-map-marked-alt"></i>
+            <span id="mapNav">Map</span>
+        </a>
+        <div class="mic-nav-btn" id="micNavBtn" onclick="startVoiceSearch()">
+            <div class="mic-icon-circle">
+                <i class="fas fa-microphone"></i>
+            </div>
+            <span id="micNavLabel">Voice</span>
+        </div>
+        <a href="cart.html">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="cartNav">Cart</span>
+        </a>
+        <a href="profile.html">
+            <i class="fas fa-user"></i>
+            <span id="profileNav">Profile</span>
+        </a>
+    </div>
+    
+    <script>
+        // ============================================
+        // WEATHER API INTEGRATION (OpenWeatherMap)
+        // API KEY: 2e0d056abcda7fc46dab782134c5c80f
+        // ============================================
+        const WEATHER_API_KEY = "2e0d056abcda7fc46dab782134c5c80f";
+        const DEFAULT_CITY = "Bhopal";
+        
+        async function fetchWeather(city = DEFAULT_CITY) {
+            const weatherTempElem = document.getElementById('weatherTemp');
+            const weatherDescElem = document.getElementById('weatherDesc');
+            const weatherLocElem = document.getElementById('weatherLoc');
+            const weatherIconElem = document.getElementById('weatherIcon');
+            
+            if (!weatherTempElem) return;
+            
+            // Show loading state
+            weatherTempElem.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> --°C';
+            weatherDescElem.innerText = "Fetching weather...";
+            
+            try {
+                const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${WEATHER_API_KEY}&units=metric`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || "Weather fetch failed");
+                }
+                
+                const data = await response.json();
+                const temp = Math.round(data.main.temp);
+                const description = data.weather[0].description;
+                const iconCode = data.weather[0].icon;
+                const locationName = data.name;
+                
+                // Update UI
+                weatherTempElem.innerHTML = `${temp}°C`;
+                weatherDescElem.innerText = description;
+                weatherLocElem.innerText = locationName;
+                
+                // Map OpenWeather icon codes to Font Awesome icons
+                const iconMap = {
+                    "01d": "fas fa-sun", "01n": "fas fa-moon",
+                    "02d": "fas fa-cloud-sun", "02n": "fas fa-cloud-moon",
+                    "03d": "fas fa-cloud", "03n": "fas fa-cloud",
+                    "04d": "fas fa-cloud", "04n": "fas fa-cloud",
+                    "09d": "fas fa-cloud-rain", "09n": "fas fa-cloud-rain",
+                    "10d": "fas fa-cloud-showers-heavy", "10n": "fas fa-cloud-showers-heavy",
+                    "11d": "fas fa-bolt", "11n": "fas fa-bolt",
+                    "13d": "fas fa-snowflake", "13n": "fas fa-snowflake",
+                    "50d": "fas fa-smog", "50n": "fas fa-smog"
+                };
+                const faIcon = iconMap[iconCode] || (description.includes("rain") ? "fas fa-cloud-rain" : "fas fa-cloud-sun");
+                weatherIconElem.innerHTML = `<i class="${faIcon}" style="font-size: 48px;"></i>`;
+                
+                // Store for translation later (non-cloud data)
+                localStorage.setItem('lastWeatherTemp', temp);
+                localStorage.setItem('lastWeatherDesc', description);
+                localStorage.setItem('lastWeatherLoc', locationName);
+                
+                // Show success toast optional
+                showToast(`Weather updated for ${locationName}`);
+                
+            } catch (error) {
+                console.error("Weather API Error:", error);
+                weatherTempElem.innerHTML = `--°C`;
+                weatherDescElem.innerText = "Weather unavailable";
+                weatherIconElem.innerHTML = `<i class="fas fa-exclamation-triangle" style="font-size: 48px;"></i>`;
+                showToast("Could not load weather. Check connection or city name.");
+            }
+        }
+        
+        function refreshWeather() {
+            const cityElem = document.getElementById('weatherLoc');
+            let city = DEFAULT_CITY;
+            if (cityElem && cityElem.innerText && !cityElem.innerText.includes("Bhopal")) {
+                city = cityElem.innerText.trim();
+            } else {
+                city = DEFAULT_CITY;
+            }
+            fetchWeather(city);
+        }
+        
+        // ============================================
+        // TRANSLATIONS, PRODUCTS, CART, VOICE, THEME
+        // ============================================
+        const translations = { 
+            en: { searchPlaceholder: "Search fresh produce...", farmer: "Farmer", consumer: "Consumer", home: "Home", map: "Map", cart: "Cart", profile: "Profile", addToCart: "Add to Cart", weather: "Sunny", voiceListening: "Listening... Speak now", voiceCancel: "Cancel", voiceError: "Voice not recognized", voiceNotSupported: "Voice search not supported", voiceSearched: "Searched for", noResults: "No products found for", micLabel: "Voice", refreshWeather: "tap to refresh" },
+            hi: { searchPlaceholder: "ताज़ा उपज खोजें...", farmer: "किसान", consumer: "उपभोक्ता", home: "होम", map: "नक्शा", cart: "कार्ट", profile: "प्रोफाइल", addToCart: "कार्ट में जोड़ें", voiceListening: "सुन रहा हूँ... अब बोलें", voiceCancel: "रद्द करें", voiceError: "आवाज़ पहचान नहीं आई", voiceNotSupported: "वॉयस सर्च समर्थित नहीं", voiceSearched: "खोजा गया", noResults: "के लिए कोई उत्पाद नहीं मिला", micLabel: "आवाज", refreshWeather: "रिफ्रेश करें" },
+            mr: { searchPlaceholder: "ताजी उत्पादने शोधा...", farmer: "शेतकरी", consumer: "ग्राहक", home: "मुख्यपृष्ठ", map: "नकाशा", cart: "कार्ट", profile: "प्रोफाइल", addToCart: "कार्टमध्ये जोडा", voiceListening: "ऐकतोय... आता बोला", voiceCancel: "रद्द करा", voiceError: "आवाज ओळखला नाही", voiceNotSupported: "व्हॉइस शोध समर्थित नाही", voiceSearched: "शोधले", noResults: "साठी कोणतीही उत्पादने सापडली नाहीत", micLabel: "आवाज", refreshWeather: "ताजे करा" },
+            ta: { searchPlaceholder: "புதிய பொருட்களைத் தேடுங்கள்...", farmer: "விவசாயி", consumer: "நுகர்வோர்", home: "முகப்பு", map: "வரைபடம்", cart: "வண்டி", profile: "சுயவிவரம்", addToCart: "வண்டியில் சேர்", voiceListening: "கேட்கிறேன்... இப்போது பேசுங்கள்", voiceCancel: "ரத்துசெய்", voiceError: "குரலை அடையாளம் காண முடியவில்லை", voiceNotSupported: "குரல் தேடல் ஆதரிக்கப்படவில்லை", voiceSearched: "தேடப்பட்டது", noResults: "க்கான தயாரிப்புகள் எதுவும் கிடைக்கவில்லை", micLabel: "குரல்", refreshWeather: "புதுப்பி" },
+            gu: { searchPlaceholder: "તાજા ઉત્પાદનો શોધો...", farmer: "ખેડૂત", consumer: "ઉપભોક્તા", home: "હોમ", map: "નકશો", cart: "કાર્ટ", profile: "પ્રોફાઇલ", addToCart: "કાર્ટમાં ઉમેરો", voiceListening: "સાંભળી રહ્યું છે... હવે બોલો", voiceCancel: "રદ કરો", voiceError: "અવાજ ઓળખાયો નહીં", voiceNotSupported: "વોઇસ સર્ચ સપોર્ટેડ નથી", voiceSearched: "શોધ્યું", noResults: "માટે કોઈ ઉત્પાદનો મળ્યા નથી", micLabel: "અવાજ", refreshWeather: "તાજું કરો" }
+        };
+        
+        let currentLang = localStorage.getItem('language') || 'en';
+        let isListening = false;
+        let recognition = null;
+        
+        const products = [
+            { id: 1, name: "Fresh Tomatoes", price: 20, unit: "kg", category: "Vegetables", rating: 4.8, farmer: "Green Valley Farm", image: "https://via.placeholder.com/150?text=Tomatoes", organic: true },
+            { id: 2, name: "Organic Potatoes", price: 35, unit: "kg", category: "Vegetables", rating: 4.6, farmer: "Nature Farm", image: "https://via.placeholder.com/150?text=Potatoes", organic: true },
+            { id: 3, name: "Fresh Carrots", price: 45, unit: "kg", category: "Vegetables", rating: 4.7, farmer: "Sunshine Farm", image: "https://via.placeholder.com/150?text=Carrots", organic: true },
+            { id: 4, name: "Fresh Mangoes", price: 120, unit: "dozen", category: "Fruits", rating: 4.9, farmer: "Mango Orchard", image: "https://via.placeholder.com/150?text=Mangoes", organic: true },
+            { id: 5, name: "Organic Apples", price: 180, unit: "kg", category: "Fruits", rating: 4.8, farmer: "Himalayan Farm", image: "https://via.placeholder.com/150?text=Apples", organic: true },
+            { id: 6, name: "Fresh Spinach", price: 25, unit: "bunch", category: "Vegetables", rating: 4.5, farmer: "Green Valley", image: "https://via.placeholder.com/150?text=Spinach", organic: true }
+        ];
+        const categories = ["All", "Vegetables", "Fruits"];
+        
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = getSpeechLanguage();
+                recognition.onstart = function() { isListening = true; document.getElementById('micNavBtn').classList.add('listening'); showVoiceModal(true); };
+                recognition.onresult = function(event) { const transcript = event.results[0][0].transcript; handleVoiceSearch(transcript); };
+                recognition.onerror = function() { stopVoiceSearch(); showToast(translations[currentLang].voiceError); };
+                recognition.onend = function() { stopVoiceSearch(); };
+                return true;
+            } else { showToast(translations[currentLang].voiceNotSupported); return false; }
+        }
+        function getSpeechLanguage() { const langMap = { 'en': 'en-US', 'hi': 'hi-IN', 'mr': 'mr-IN', 'ta': 'ta-IN', 'gu': 'gu-IN' }; return langMap[currentLang] || 'en-US'; }
+        function startVoiceSearch() { if (!recognition && !initSpeechRecognition()) return; recognition.lang = getSpeechLanguage(); recognition.start(); }
+        function stopVoiceSearch() { if (recognition) recognition.stop(); isListening = false; document.getElementById('micNavBtn')?.classList.remove('listening'); closeVoiceModal(); }
+        function showVoiceModal() { let modal = document.getElementById('voiceModal'); if (modal) modal.remove(); modal = document.createElement('div'); modal.id = 'voiceModal'; modal.className = 'voice-modal'; modal.innerHTML = `<div class="voice-modal-content"><div class="voice-wave"><i class="fas fa-microphone"></i></div><div class="voice-text">${translations[currentLang].voiceListening}</div><button class="voice-close" onclick="stopVoiceSearch()">${translations[currentLang].voiceCancel}</button></div>`; document.body.appendChild(modal); }
+        function closeVoiceModal() { const modal = document.getElementById('voiceModal'); if (modal) modal.remove(); }
+        function handleVoiceSearch(transcript) { closeVoiceModal(); const searchInput = document.getElementById('searchInput'); if (searchInput) { searchInput.value = transcript; performSearch(transcript.toLowerCase()); } showToast(`${translations[currentLang].voiceSearched}: "${transcript}"`); }
+        
+        function performSearch(searchTerm) {
+            const filtered = products.filter(p => p.name.toLowerCase().includes(searchTerm) || p.category.toLowerCase().includes(searchTerm) || p.farmer.toLowerCase().includes(searchTerm));
+            const container = document.getElementById('productsContainer');
+            const t = translations[currentLang];
+            if (filtered.length === 0) { container.innerHTML = `<div style="text-align:center;padding:40px;">${t.noResults} "${searchTerm}"</div>`; }
+            else { container.innerHTML = filtered.map(p => productCardHTML(p, t)).join(''); }
+        }
+        
+        function productCardHTML(p, t) { return `<div class="product-card" onclick="viewProduct(${p.id})"><div class="product-image"><img src="${p.image}" alt="${p.name}">${p.organic ? '<span class="organic-badge"><i class="fas fa-leaf"></i> Organic</span>' : ''}</div><div class="product-info"><div class="product-name">${p.name}</div><div class="farmer-name"><i class="fas fa-tractor"></i> ${p.farmer}</div><div class="price">₹${p.price}<small>/${p.unit}</small></div><button class="add-cart-btn" onclick="event.stopPropagation(); addToCart(${p.id})"><i class="fas fa-shopping-cart"></i> ${t.addToCart}</button></div></div>`; }
+        
+        function toggleTheme() { document.body.classList.toggle('dark'); document.documentElement.classList.toggle('dark'); localStorage.setItem('darkMode', document.body.classList.contains('dark') ? 'enabled' : 'disabled'); const icon = document.getElementById('themeIcon'); if(icon) icon.className = document.body.classList.contains('dark') ? 'fas fa-sun theme-toggle-icon' : 'fas fa-moon theme-toggle-icon'; }
+        function showToast(msg) { const toast = document.createElement('div'); toast.className = 'toast'; toast.textContent = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+        
+        function applyLanguage() {
+            const t = translations[currentLang];
+            if(!t) return;
+            document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+            document.getElementById('homeNav').textContent = t.home;
+            document.getElementById('mapNav').textContent = t.map;
+            document.getElementById('cartNav').textContent = t.cart;
+            document.getElementById('profileNav').textContent = t.profile;
+            document.getElementById('micNavLabel').textContent = t.micLabel;
+            const weatherRefreshSpan = document.querySelector('.weather-refresh span');
+            if(weatherRefreshSpan) weatherRefreshSpan.textContent = t.refreshWeather;
+        }
+        
+        function loadCategories() { const container = document.getElementById('categoriesContainer'); container.innerHTML = categories.map(cat => `<div class="category-card" data-category="${cat}"><div class="category-icon"><i class="fas ${cat === 'All' ? 'fa-th-large' : cat === 'Vegetables' ? 'fa-carrot' : 'fa-apple-alt'}"></i></div><span class="category-name">${cat}</span></div>`).join(''); }
+        function loadProducts(filter = 'All') { const container = document.getElementById('productsContainer'); const t = translations[currentLang]; const filtered = filter === 'All' ? products : products.filter(p => p.category === filter); container.innerHTML = filtered.map(p => productCardHTML(p, t)).join(''); }
+        function addToCart(id) { let cart = JSON.parse(localStorage.getItem('cart')) || []; const product = products.find(p => p.id === id); const existing = cart.find(item => item.id === id); if(existing) existing.quantity = (existing.quantity || 1) + 1; else cart.push({...product, quantity: 1}); localStorage.setItem('cart', JSON.stringify(cart)); updateCartCount(); showToast(`${product.name} ${translations[currentLang].addToCart}!`); }
+        function updateCartCount() { const cart = JSON.parse(localStorage.getItem('cart')) || []; const count = cart.reduce((s, i) => s + (i.quantity || 1), 0); document.getElementById('cartCount').textContent = count; }
+        function viewProduct(id) { localStorage.setItem('selectedProduct', id); window.location.href = 'product-details.html'; }
+        
+        document.getElementById('languageSelect').addEventListener('change', (e) => { currentLang = e.target.value; localStorage.setItem('language', currentLang); applyLanguage(); loadProducts(); });
+        document.getElementById('categoriesContainer')?.addEventListener('click', (e) => { const card = e.target.closest('.category-card'); if(card) { document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active')); card.classList.add('active'); loadProducts(card.dataset.category); } });
+        document.getElementById('searchInput')?.addEventListener('input', (e) => { performSearch(e.target.value.toLowerCase()); });
+        
+        if(localStorage.getItem('darkMode') === 'enabled') { document.body.classList.add('dark'); document.documentElement.classList.add('dark'); }
+        document.getElementById('languageSelect').value = currentLang;
+        applyLanguage();
+        loadCategories();
+        loadProducts();
+        updateCartCount();
+        initSpeechRecognition();
+        fetchWeather(DEFAULT_CITY);
+        
+        window.toggleTheme = toggleTheme;
+        window.startVoiceSearch = startVoiceSearch;
+        window.stopVoiceSearch = stopVoiceSearch;
+        window.addToCart = addToCart;
+        window.viewProduct = viewProduct;
+        window.refreshWeather = refreshWeather;
+    </script>
+</body>
+</html>

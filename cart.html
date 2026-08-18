@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="language-urdu.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Cart - Farm To Home</title>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('darkMode');
+            if (savedTheme === 'enabled') {
+                document.documentElement.classList.add('dark');
+                document.body.classList.add('dark');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-color: #F5F5F5; --text-color: #333; --card-bg: white; --border-color: #e0e0e0; --shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        body.dark { --bg-color: #121212; --text-color: #e0e0e0; --card-bg: #1e1e1e; --border-color: #333; --shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg-color); color: var(--text-color); padding-bottom: 70px; transition: all 0.3s; }
+        
+        .app-header { background: var(--card-bg); padding: 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; box-shadow: var(--shadow); z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 8px; }
+        .logo i { font-size: 24px; color: #2E7D32; }
+        .logo span { font-weight: 700; font-size: 18px; color: #1B5E20; }
+        
+        .cart-main { padding: 16px; max-width: 600px; margin: 0 auto; }
+        .cart-main h2 { font-size: 24px; margin-bottom: 20px; color: #1B5E20; }
+        
+        .cart-item { background: var(--card-bg); border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; gap: 12px; box-shadow: var(--shadow); }
+        .cart-item-image { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; background: #E8F5E9; }
+        .cart-item-details { flex: 1; }
+        .cart-item-name { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+        .cart-item-price { font-weight: 700; color: #2E7D32; font-size: 16px; margin-bottom: 8px; }
+        .quantity-controls { display: flex; align-items: center; gap: 12px; background: var(--bg-color); padding: 4px 8px; border-radius: 40px; width: fit-content; }
+        .quantity-btn { width: 28px; height: 28px; border-radius: 50%; background: var(--card-bg); border: none; font-weight: bold; cursor: pointer; color: #2E7D32; }
+        .remove-item-btn { background: none; border: none; color: #f44336; font-size: 20px; cursor: pointer; }
+        
+        .cart-summary { background: var(--card-bg); border-radius: 20px; padding: 20px; margin-top: 20px; box-shadow: var(--shadow); }
+        .summary-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+        .summary-row.total { border-bottom: none; font-weight: 700; font-size: 18px; color: #2E7D32; padding-top: 16px; }
+        .checkout-btn { width: 100%; margin-top: 20px; background: linear-gradient(135deg, #1B5E20, #4CAF50); color: white; border: none; padding: 14px; border-radius: 40px; font-weight: 600; cursor: pointer; }
+        .empty-cart { text-align: center; padding: 60px 20px; background: var(--card-bg); border-radius: 20px; }
+        .empty-cart i { font-size: 64px; color: #4CAF50; opacity: 0.5; margin-bottom: 16px; }
+        
+        /* BOTTOM NAVIGATION - MIC IN CENTER */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 16px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+            max-width: 600px;
+            margin: 0 auto;
+            z-index: 100;
+        }
+        .bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #999;
+            text-decoration: none;
+            font-size: 11px;
+            transition: all 0.2s;
+            flex: 1;
+        }
+        .bottom-nav a i { font-size: 22px; }
+        .bottom-nav a.active { color: #2E7D32; }
+        
+        .mic-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #999;
+            text-decoration: none;
+            font-size: 11px;
+            flex: 1;
+            cursor: pointer;
+            position: relative;
+            top: -8px;
+        }
+        .mic-icon-circle {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #1B5E20, #4CAF50);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        }
+        .mic-icon-circle i { font-size: 28px; color: white; }
+        .mic-nav-btn.listening .mic-icon-circle {
+            background: linear-gradient(135deg, #f44336, #ff9800);
+            animation: micPulse 1.5s infinite;
+        }
+        @keyframes micPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .lang-selector { background: var(--card-bg); border-radius: 60px; padding: 8px 12px; margin-bottom: 16px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+        .lang-selector select { background: transparent; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 40px; color: var(--text-color); cursor: pointer; }
+        .theme-toggle-icon { cursor: pointer; font-size: 20px; margin-left: 8px; }
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #4CAF50; color: white; padding: 12px 20px; border-radius: 40px; z-index: 9999; animation: slideUp 0.3s; }
+        @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        .voice-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 2000;
+        }
+        .voice-wave { width: 120px; height: 120px; border-radius: 50%; background: #4CAF50; animation: wave 1.5s infinite; margin: 20px auto; display: flex; align-items: center; justify-content: center; }
+        @keyframes wave { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .voice-wave i { font-size: 50px; color: white; }
+        .voice-close { margin-top: 20px; padding: 10px 20px; background: #4CAF50; border: none; border-radius: 40px; color: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <div class="logo"><i class="fas fa-leaf"></i><span>Farm To Home</span></div>
+        <div style="display: flex; gap: 16px; align-items: center;">
+            <i class="fas fa-moon theme-toggle-icon" onclick="toggleTheme()" id="themeIcon"></i>
+            <i class="fas fa-arrow-left" style="cursor: pointer; font-size: 20px;" onclick="window.location.href='home.html'"></i>
+        </div>
+    </div>
+    
+    <main class="cart-main">
+        <div class="lang-selector">
+            <i class="fas fa-language"></i>
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="hi">हिंदी</option>
+                <option value="mr">मराठी</option>
+                <option value="ta">தமிழ்</option>
+                <option value="gu">ગુજરાતી</option>
+            </select>
+        </div>
+        <h2 id="cartTitle">My Cart</h2>
+        <div id="cartItemsContainer"></div>
+        <div id="cartSummary"></div>
+    </main>
+    
+    <!-- BOTTOM NAVIGATION WITH BIG MIC IN CENTER -->
+    <div class="bottom-nav">
+        <a href="home.html"><i class="fas fa-home"></i><span id="homeNav">Home</span></a>
+        <a href="farmers.html"><i class="fas fa-map-marked-alt"></i><span id="mapNav">Map</span></a>
+        <div class="mic-nav-btn" id="micNavBtn" onclick="startVoiceSearch()">
+            <div class="mic-icon-circle"><i class="fas fa-microphone"></i></div>
+            <span id="micNavLabel">Voice</span>
+        </div>
+        <a href="cart.html" class="active"><i class="fas fa-shopping-cart"></i><span id="cartNav">Cart</span></a>
+        <a href="profile.html"><i class="fas fa-user"></i><span id="profileNav">Profile</span></a>
+    </div>
+    
+    <script>
+        const translations = {
+            en: { cartTitle: "My Cart", emptyTitle: "Your cart is empty", emptyMsg: "Add some fresh produce", browseBtn: "Browse Products", subtotal: "Subtotal", delivery: "Delivery Charges", total: "Total", checkout: "Proceed to Checkout", free: "FREE", home: "Home", map: "Map", cart: "Cart", profile: "Profile", micLabel: "Voice", voiceListening: "Listening... Speak now", voiceCancel: "Cancel", voiceError: "Voice not recognized" },
+            hi: { cartTitle: "मेरा कार्ट", emptyTitle: "आपका कार्ट खाली है", emptyMsg: "कुछ ताज़ा उपज जोड़ें", browseBtn: "उत्पाद ब्राउज़ करें", subtotal: "उप-योग", delivery: "डिलीवरी शुल्क", total: "कुल", checkout: "चेकआउट पर जाएं", free: "मुफ्त", home: "होम", map: "नक्शा", cart: "कार्ट", profile: "प्रोफाइल", micLabel: "आवाज", voiceListening: "सुन रहा हूँ... अब बोलें", voiceCancel: "रद्द करें", voiceError: "आवाज़ पहचान नहीं आई" },
+            mr: { cartTitle: "माझे कार्ट", emptyTitle: "तुमचे कार्ट रिकामे आहे", emptyMsg: "काही ताजी उत्पादने जोडा", browseBtn: "उत्पादने ब्राउझ करा", subtotal: "उप-एकूण", delivery: "डिलिव्हरी शुल्क", total: "एकूण", checkout: "चेकआउट करा", free: "मोफत", home: "मुख्यपृष्ठ", map: "नकाशा", cart: "कार्ट", profile: "प्रोफाइल", micLabel: "आवाज", voiceListening: "ऐकतोय... आता बोला", voiceCancel: "रद्द करा", voiceError: "आवाज ओळखला नाही" },
+            ta: { cartTitle: "என் வண்டி", emptyTitle: "உங்கள் வண்டி காலியாக உள்ளது", emptyMsg: "புதிய பொருட்களைச் சேர்க்கவும்", browseBtn: "பொருட்களை உலாவுக", subtotal: "துணைத் தொகை", delivery: "விநியோகக் கட்டணம்", total: "மொத்தம்", checkout: "செலுத்துதலைத் தொடரவும்", free: "இலவசம்", home: "முகப்பு", map: "வரைபடம்", cart: "வண்டி", profile: "சுயவிவரம்", micLabel: "குரல்", voiceListening: "கேட்கிறேன்... இப்போது பேசுங்கள்", voiceCancel: "ரத்துசெய்", voiceError: "குரலை அடையாளம் காண முடியவில்லை" },
+            gu: { cartTitle: "મારું કાર્ટ", emptyTitle: "તમારું કાર્ટ ખાલી છે", emptyMsg: "કેટલાક તાજા ઉત્પાદનો ઉમેરો", browseBtn: "ઉત્પાદનો બ્રાઉઝ કરો", subtotal: "ઉપ-કુલ", delivery: "ડિલિવરી શુલ્ક", total: "કુલ", checkout: "ચેકઆઉટ પર જાઓ", free: "મફત", home: "હોમ", map: "નકશો", cart: "કાર્ટ", profile: "પ્રોફાઇલ", micLabel: "અવાજ", voiceListening: "સાંભળી રહ્યું છે... હવે બોલો", voiceCancel: "રદ કરો", voiceError: "અવાજ ઓળખાયો નહીં" }
+        };
+        
+        let currentLang = localStorage.getItem('language') || 'en';
+        let recognition = null;
+        
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.onstart = () => document.getElementById('micNavBtn').classList.add('listening');
+                recognition.onresult = (event) => { handleVoiceSearch(event.results[0][0].transcript); };
+                recognition.onerror = () => { stopVoiceSearch(); showToast(translations[currentLang].voiceError); };
+                recognition.onend = () => stopVoiceSearch();
+                return true;
+            } else { showToast('Voice not supported'); return false; }
+        }
+        
+        function startVoiceSearch() {
+            if (!recognition && !initSpeechRecognition()) return;
+            recognition.lang = 'en-US';
+            recognition.start();
+            showVoiceModal();
+        }
+        
+        function stopVoiceSearch() {
+            if (recognition) recognition.stop();
+            document.getElementById('micNavBtn').classList.remove('listening');
+            closeVoiceModal();
+        }
+        
+        function showVoiceModal() {
+            let modal = document.getElementById('voiceModal');
+            if(modal) modal.remove();
+            modal = document.createElement('div');
+            modal.id = 'voiceModal';
+            modal.className = 'voice-modal';
+            modal.innerHTML = `<div style="text-align:center;color:white"><div class="voice-wave"><i class="fas fa-microphone"></i></div><p>${translations[currentLang].voiceListening}</p><button class="voice-close" onclick="stopVoiceSearch()">${translations[currentLang].voiceCancel}</button></div>`;
+            document.body.appendChild(modal);
+        }
+        
+        function closeVoiceModal() { document.getElementById('voiceModal')?.remove(); }
+        
+        function handleVoiceSearch(transcript) {
+            closeVoiceModal();
+            showToast(`Searched: "${transcript}"`);
+            window.location.href = 'home.html?search=' + encodeURIComponent(transcript);
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark') ? 'enabled' : 'disabled');
+        }
+        
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function applyLanguage() {
+            const t = translations[currentLang];
+            if(!t) return;
+            document.getElementById('cartTitle').textContent = t.cartTitle;
+            document.getElementById('homeNav').textContent = t.home;
+            document.getElementById('mapNav').textContent = t.map;
+            document.getElementById('cartNav').textContent = t.cart;
+            document.getElementById('profileNav').textContent = t.profile;
+            document.getElementById('micNavLabel').textContent = t.micLabel;
+            loadCart();
+        }
+        
+        function loadCart() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const container = document.getElementById('cartItemsContainer');
+            const summary = document.getElementById('cartSummary');
+            const t = translations[currentLang];
+            if(cart.length === 0) {
+                container.innerHTML = `<div class="empty-cart"><i class="fas fa-shopping-cart"></i><h3>${t.emptyTitle}</h3><p>${t.emptyMsg}</p><button class="checkout-btn" onclick="window.location.href='home.html'">${t.browseBtn}</button></div>`;
+                summary.innerHTML = '';
+                return;
+            }
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="cart-item"><img src="${item.image}" class="cart-item-image"><div class="cart-item-details"><div class="cart-item-name">${item.name}</div><div class="cart-item-price">₹${item.price}/${item.unit}</div><div class="quantity-controls"><button class="quantity-btn" onclick="updateQuantity(${idx}, -1)">-</button><span>${item.quantity || 1}</span><button class="quantity-btn" onclick="updateQuantity(${idx}, 1)">+</button></div></div><button class="remove-item-btn" onclick="removeItem(${idx})"><i class="fas fa-trash"></i></button></div>`).join('');
+            const subtotal = cart.reduce((s, i) => s + (i.price * (i.quantity || 1)), 0);
+            const delivery = subtotal > 500 ? 0 : 40;
+            const total = subtotal + delivery;
+            summary.innerHTML = `<div class="cart-summary"><div class="summary-row"><span>${t.subtotal}</span><span>₹${subtotal}</span></div><div class="summary-row"><span>${t.delivery}</span><span>${delivery === 0 ? t.free : '₹' + delivery}</span></div><div class="summary-row total"><span>${t.total}</span><span>₹${total}</span></div><button class="checkout-btn" onclick="window.location.href='checkout.html'">${t.checkout}</button></div>`;
+        }
+        
+        function updateQuantity(idx, change) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const qty = (cart[idx].quantity || 1) + change;
+            if(qty <= 0) cart.splice(idx, 1);
+            else cart[idx].quantity = qty;
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart();
+        }
+        
+        function removeItem(idx) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.splice(idx, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart();
+            showToast('Item removed');
+        }
+        
+        document.getElementById('languageSelect').addEventListener('change', (e) => {
+            currentLang = e.target.value;
+            localStorage.setItem('language', currentLang);
+            applyLanguage();
+        });
+        
+        if(localStorage.getItem('darkMode') === 'enabled') document.body.classList.add('dark');
+        document.getElementById('languageSelect').value = currentLang;
+        applyLanguage();
+        initSpeechRecognition();
+        
+        window.updateQuantity = updateQuantity;
+        window.removeItem = removeItem;
+        window.startVoiceSearch = startVoiceSearch;
+        window.stopVoiceSearch = stopVoiceSearch;
+    </script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Payment - Farm To Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-color: #F5F5F5; --text-color: #333; --card-bg: white; --border-color: #e0e0e0; --shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        body.dark { --bg-color: #121212; --text-color: #e0e0e0; --card-bg: #1e1e1e; --border-color: #333; --shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg-color); color: var(--text-color); transition: all 0.3s; }
+        .app-header { background: var(--card-bg); padding: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); }
+        .logo { display: flex; align-items: center; gap: 8px; }
+        .logo i { font-size: 24px; color: #2E7D32; }
+        .logo span { font-weight: 700; font-size: 18px; color: #1B5E20; }
+        .payment-container { max-width: 500px; margin: 40px auto; padding: 20px; }
+        .payment-card { background: var(--card-bg); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); }
+        h2 { color: #1B5E20; margin-bottom: 24px; text-align: center; }
+        .payment-option { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s; }
+        .payment-option.selected { border-color: #4CAF50; background: #E8F5E9; }
+        body.dark .payment-option.selected { background: #1a3a1a; }
+        .payment-option i { font-size: 24px; color: #2E7D32; }
+        .btn-primary { width: 100%; background: linear-gradient(135deg, #1B5E20, #4CAF50); color: white; border: none; padding: 14px; border-radius: 40px; font-weight: 600; cursor: pointer; margin-top: 20px; transition: transform 0.2s; }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .razorpay-info { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); padding: 20px; border-radius: 12px; text-align: center; margin-top: 20px; }
+        .test-card-info { font-size: 12px; margin-top: 12px; padding: 12px; background: var(--bg-color); border-radius: 8px; }
+        .test-card-info code { display: block; font-family: monospace; font-size: 11px; margin-top: 5px; }
+        .lang-selector { background: var(--card-bg); border-radius: 60px; padding: 8px 12px; margin: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+        .lang-selector select { background: transparent; border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 40px; color: var(--text-color); cursor: pointer; }
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #4CAF50; color: white; padding: 12px 20px; border-radius: 40px; z-index: 9999; animation: slideUp 0.3s; }
+        @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        .loading-spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid white; border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; margin-right: 8px; vertical-align: middle; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .amount-display { text-align: center; margin-bottom: 20px; padding: 16px; background: var(--bg-color); border-radius: 12px; }
+        .amount-display .label { font-size: 14px; color: #666; }
+        .amount-display .value { font-size: 32px; font-weight: 800; color: #2E7D32; }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <div class="logo"><i class="fas fa-leaf"></i><span>Farm To Home</span></div>
+        <i class="fas fa-arrow-left" style="cursor: pointer;" onclick="window.location.href='checkout.html'"></i>
+    </div>
+    <div class="payment-container">
+        <div class="lang-selector">
+            <i class="fas fa-language"></i>
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="hi">हिंदी</option>
+                <option value="mr">मराठी</option>
+                <option value="ta">தமிழ்</option>
+                <option value="gu">ગુજરાતી</option>
+            </select>
+        </div>
+        <div class="payment-card">
+            <h2 id="paymentTitle">Secure Payment</h2>
+            
+            <div class="amount-display">
+                <div class="label" id="amountLabel">Total Amount</div>
+                <div class="value" id="totalAmount">₹0</div>
+            </div>
+            
+            <div id="paymentOptions">
+                <div class="payment-option" data-method="upi">
+                    <i class="fas fa-mobile-alt"></i>
+                    <div>
+                        <strong id="upiLabel">UPI</strong><br>
+                        <span id="upiDesc">Google Pay, PhonePe, Paytm, any UPI app</span>
+                    </div>
+                    <i class="fas fa-chevron-right" style="margin-left: auto;"></i>
+                </div>
+                <div class="payment-option" data-method="card">
+                    <i class="fas fa-credit-card"></i>
+                    <div>
+                        <strong id="cardLabel">Credit/Debit Card</strong><br>
+                        <span id="cardDesc">Visa, Mastercard, RuPay, Amex</span>
+                    </div>
+                    <i class="fas fa-chevron-right" style="margin-left: auto;"></i>
+                </div>
+                <div class="payment-option" data-method="netbanking">
+                    <i class="fas fa-university"></i>
+                    <div>
+                        <strong id="netbankingLabel">Net Banking</strong><br>
+                        <span id="netbankingDesc">All major banks</span>
+                    </div>
+                    <i class="fas fa-chevron-right" style="margin-left: auto;"></i>
+                </div>
+                <div class="payment-option" data-method="cod">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <div>
+                        <strong id="codLabel">Cash on Delivery</strong><br>
+                        <span id="codDesc">Pay when you receive</span>
+                    </div>
+                    <i class="fas fa-chevron-right" style="margin-left: auto;"></i>
+                </div>
+            </div>
+            
+            <button id="payNowBtn" class="btn-primary"><span id="payNowText">Pay Now</span></button>
+            
+            <div class="razorpay-info">
+                <i class="fas fa-shield-alt"></i> <strong id="secureText">100% Secure Payments</strong><br>
+                <small id="poweredBy">Powered by Razorpay</small>
+            </div>
+            
+            <div class="test-card-info">
+                <strong>🧪 Test Card Details:</strong>
+                <code>Card: 4111 1111 1111 1111 | Exp: Any future date | CVV: Any 3 digits</code>
+                <code>UPI: success@razorpay | NetBanking: Select any bank → Login with "Success"</code>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Razorpay Configuration
+        const RAZORPAY_KEY = "rzp_test_SoU3xjryR3rJgJ";
+        
+        const translations = {
+            en: { paymentTitle: "Secure Payment", upi: "UPI", upiDesc: "Google Pay, PhonePe, Paytm, any UPI app", card: "Credit/Debit Card", cardDesc: "Visa, Mastercard, RuPay, Amex", netbanking: "Net Banking", netbankingDesc: "All major banks", cod: "Cash on Delivery", codDesc: "Pay when you receive", payNow: "Pay Now", secure: "100% Secure Payments", poweredBy: "Powered by Razorpay", amountLabel: "Total Amount", processing: "Processing...", paymentSuccess: "Payment Successful!", paymentFailed: "Payment Failed. Please try again.", selectMethod: "Please select a payment method" },
+            hi: { paymentTitle: "सुरक्षित भुगतान", upi: "यूपीआई", upiDesc: "गूगल पे, फोनपे, पेटीएम, कोई भी UPI ऐप", card: "क्रेडिट/डेबिट कार्ड", cardDesc: "वीज़ा, मास्टरकार्ड, रुपे, एमेक्स", netbanking: "नेट बैंकिंग", netbankingDesc: "सभी प्रमुख बैंक", cod: "कैश ऑन डिलीवरी", codDesc: "प्राप्त होने पर भुगतान करें", payNow: "अभी भुगतान करें", secure: "100% सुरक्षित भुगतान", poweredBy: "रजोरपे द्वारा संचालित", amountLabel: "कुल राशि", processing: "प्रक्रिया...", paymentSuccess: "भुगतान सफल!", paymentFailed: "भुगतान विफल। कृपया पुनः प्रयास करें।", selectMethod: "कृपया भुगतान विधि चुनें" },
+            mr: { paymentTitle: "सुरक्षित पेमेंट", upi: "युपीआय", upiDesc: "गूगल पे, फोनपे, पेटीएम, कोणतेही UPI अ‍ॅप", card: "क्रेडिट/डेबिट कार्ड", cardDesc: "व्हिसा, मास्टरकार्ड, रुपे, एमेक्स", netbanking: "नेट बँकिंग", netbankingDesc: "सर्व प्रमुख बँका", cod: "कॅश ऑन डिलिव्हरी", codDesc: "प्राप्त झाल्यावर पैसे द्या", payNow: "आत्ताच पैसे द्या", secure: "100% सुरक्षित पेमेंट", poweredBy: "रॅजरपे द्वारा समर्थित", amountLabel: "एकूण रक्कम", processing: "प्रक्रिया...", paymentSuccess: "पेमेंट यशस्वी!", paymentFailed: "पेमेंट अयशस्वी. कृपया पुन्हा प्रयत्न करा.", selectMethod: "कृपया पेमेंट पद्धत निवडा" },
+            ta: { paymentTitle: "பாதுகாப்பான கட்டணம்", upi: "யுபிஐ", upiDesc: "கூகுள் பே, போன்பே, பேட்டிஎம், எந்த UPI பயன்பாடும்", card: "கிரெடிட்/டெபிட் கார்டு", cardDesc: "விசா, மாஸ்டர்கார்டு, ரூபே, அமெக்ஸ்", netbanking: "நெட் பேங்கிங்", netbankingDesc: "அனைத்து முக்கிய வங்கிகள்", cod: "கேஷ் ஆன் டெலிவரி", codDesc: "பெற்ற பிறகு பணம் செலுத்துங்கள்", payNow: "இப்போது செலுத்துங்கள்", secure: "100% பாதுகாப்பான கட்டணம்", poweredBy: "ரேஸர்பே ஆல் இயக்கப்படுகிறது", amountLabel: "மொத்த தொகை", processing: "செயலாக்கம்...", paymentSuccess: "கட்டணம் வெற்றிகரமாக!", paymentFailed: "கட்டணம் தோல்வியுற்றது. மீண்டும் முயற்சிக்கவும்.", selectMethod: "தயவுசெய்து கட்டண முறையைத் தேர்ந்தெடுக்கவும்" },
+            gu: { paymentTitle: "સુરક્ષિત ચુકવણી", upi: "યુપીઆઈ", upiDesc: "ગૂગલ પે, ફોનપે, પેટીએમ, કોઈપણ UPI એપ્લિકેશન", card: "ક્રેડિટ/ડેબિટ કાર્ડ", cardDesc: "વિઝા, માસ્ટરકાર્ડ, રૂપે, એમેક્સ", netbanking: "નેટ બેંકિંગ", netbankingDesc: "તમામ મુખ્ય બેંકો", cod: "કેશ ઓન ડિલિવરી", codDesc: "પ્રાપ્ત થયા પછી ચુકવણી કરો", payNow: "હમણાં ચુકવણી કરો", secure: "100% સુરક્ષિત ચુકવણી", poweredBy: "રેઝરપે દ્વારા સંચાલિત", amountLabel: "કુલ રકમ", processing: "પ્રક્રિયા...", paymentSuccess: "ચુકવણી સફળ!", paymentFailed: "ચુકવણી નિષ્ફળ. કૃપા કરીને ફરી પ્રયાસ કરો.", selectMethod: "કૃપા કરીને ચુકવણી પદ્ધતિ પસંદ કરો" }
+        };
+        
+        let currentLang = localStorage.getItem('language') || 'en';
+        let selectedMethod = null;
+        let isProcessing = false;
+        
+        // Get total amount from cart
+        function getTotalAmount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
+            const delivery = subtotal > 500 ? 0 : 40;
+            return subtotal + delivery;
+        }
+        
+        function applyLanguage() {
+            const t = translations[currentLang];
+            if(!t) return;
+            document.getElementById('paymentTitle').textContent = t.paymentTitle;
+            document.getElementById('upiLabel').textContent = t.upi;
+            document.getElementById('upiDesc').textContent = t.upiDesc;
+            document.getElementById('cardLabel').textContent = t.card;
+            document.getElementById('cardDesc').textContent = t.cardDesc;
+            document.getElementById('netbankingLabel').textContent = t.netbanking;
+            document.getElementById('netbankingDesc').textContent = t.netbankingDesc;
+            document.getElementById('codLabel').textContent = t.cod;
+            document.getElementById('codDesc').textContent = t.codDesc;
+            document.getElementById('payNowText').textContent = t.payNow;
+            document.getElementById('secureText').textContent = t.secure;
+            document.getElementById('poweredBy').textContent = t.poweredBy;
+            document.getElementById('amountLabel').textContent = t.amountLabel;
+            
+            const total = getTotalAmount();
+            document.getElementById('totalAmount').textContent = `₹${total}`;
+        }
+        
+        function showToast(msg, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.background = isError ? '#f44336' : '#4CAF50';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function initializeRazorpayPayment(amount) {
+            return new Promise((resolve, reject) => {
+                const options = {
+                    key: RAZORPAY_KEY,
+                    amount: amount * 100,
+                    currency: "INR",
+                    name: "Farm To Home",
+                    description: `Order Payment - ${selectedMethod.toUpperCase()}`,
+                    image: "https://cdn-icons-png.flaticon.com/512/2620/2620459.png",
+                    prefill: {
+                        name: localStorage.getItem('userName') || "Customer",
+                        email: localStorage.getItem('userEmail') || "customer@farmtohome.com",
+                        contact: "9999999999"
+                    },
+                    notes: {
+                        payment_method: selectedMethod
+                    },
+                    theme: {
+                        color: "#4CAF50"
+                    },
+                    modal: {
+                        ondismiss: function() {
+                            reject(new Error("Payment modal closed"));
+                        }
+                    }
+                };
+                
+                // Configure payment method specific settings
+                if (selectedMethod === 'upi') {
+                    options.method = {
+                        upi: true,
+                        card: false,
+                        netbanking: false,
+                        wallet: false
+                    };
+                } else if (selectedMethod === 'card') {
+                    options.method = {
+                        upi: false,
+                        card: true,
+                        netbanking: false,
+                        wallet: false
+                    };
+                } else if (selectedMethod === 'netbanking') {
+                    options.method = {
+                        upi: false,
+                        card: false,
+                        netbanking: true,
+                        wallet: false
+                    };
+                }
+                
+                const razorpay = new Razorpay(options);
+                
+                razorpay.on('payment.success', function(response) {
+                    resolve(response);
+                });
+                
+                razorpay.on('payment.error', function(error) {
+                    reject(error);
+                });
+                
+                razorpay.open();
+            });
+        }
+        
+        async function processPayment() {
+            if (isProcessing) return;
+            
+            if (!selectedMethod) {
+                showToast(translations[currentLang].selectMethod);
+                return;
+            }
+            
+            // For COD, skip Razorpay
+            if (selectedMethod === 'cod') {
+                processCOD();
+                return;
+            }
+            
+            const amount = getTotalAmount();
+            
+            isProcessing = true;
+            const payBtn = document.getElementById('payNowBtn');
+            const originalBtnText = payBtn.innerHTML;
+            payBtn.innerHTML = '<span class="loading-spinner"></span> ' + translations[currentLang].processing;
+            payBtn.disabled = true;
+            
+            try {
+                const paymentResponse = await initializeRazorpayPayment(amount);
+                
+                // Payment successful - save order
+                const cart = JSON.parse(localStorage.getItem('cart')) || [];
+                const order = {
+                    id: 'ORD' + Date.now(),
+                    date: new Date().toLocaleDateString(),
+                    items: cart,
+                    total: amount,
+                    status: 'processing',
+                    paymentMethod: selectedMethod,
+                    paymentId: paymentResponse.razorpay_payment_id
+                };
+                
+                let orders = JSON.parse(localStorage.getItem('orders')) || [];
+                orders.unshift(order);
+                localStorage.setItem('orders', JSON.stringify(orders));
+                localStorage.removeItem('cart');
+                
+                showToast(translations[currentLang].paymentSuccess);
+                setTimeout(() => window.location.href = 'order-success.html', 1500);
+                
+            } catch (error) {
+                console.error('Payment error:', error);
+                showToast(translations[currentLang].paymentFailed, true);
+                payBtn.innerHTML = originalBtnText;
+                payBtn.disabled = false;
+            } finally {
+                isProcessing = false;
+            }
+        }
+        
+        function processCOD() {
+            const amount = getTotalAmount();
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            const order = {
+                id: 'ORD' + Date.now(),
+                date: new Date().toLocaleDateString(),
+                items: cart,
+                total: amount,
+                status: 'pending',
+                paymentMethod: 'cod'
+            };
+            
+            let orders = JSON.parse(localStorage.getItem('orders')) || [];
+            orders.unshift(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            localStorage.removeItem('cart');
+            
+            showToast('Order placed successfully!');
+            setTimeout(() => window.location.href = 'order-success.html', 1000);
+        }
+        
+        document.querySelectorAll('.payment-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                selectedMethod = opt.dataset.method;
+            });
+        });
+        
+        document.getElementById('payNowBtn')?.addEventListener('click', processPayment);
+        
+        document.getElementById('languageSelect').addEventListener('change', (e) => {
+            currentLang = e.target.value;
+            localStorage.setItem('language', currentLang);
+            applyLanguage();
+        });
+        
+        if(localStorage.getItem('darkMode') === 'enabled') document.body.classList.add('dark');
+        document.getElementById('languageSelect').value = currentLang;
+        applyLanguage();
+        
+        // Update total amount when cart changes
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'cart') {
+                const total = getTotalAmount();
+                document.getElementById('totalAmount').textContent = `₹${total}`;
+            }
+        });
+    </script>
+</body>
+</html>

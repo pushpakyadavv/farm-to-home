@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Reduction Marketplace - Farm To Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg-color: #F5F5F5; --text-color: #333; --card-bg: white; --border-color: #e0e0e0; --shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        body.dark { --bg-color: #121212; --text-color: #e0e0e0; --card-bg: #1e1e1e; --border-color: #333; --shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-color); color: var(--text-color); padding: 80px 20px 30px; transition: all 0.3s; }
+        .container { max-width: 600px; margin: 0 auto; }
+        
+        /* Language & Theme Bar */
+        .top-bar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .lang-selector { background: var(--card-bg); border-radius: 60px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow); }
+        .lang-selector i { color: #2E7D32; }
+        .lang-selector select { background: transparent; border: none; padding: 6px; border-radius: 40px; color: var(--text-color); cursor: pointer; font-size: 14px; outline: none; }
+        .theme-toggle { background: var(--card-bg); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow); }
+        .theme-toggle i { font-size: 20px; color: var(--text-color); }
+        
+        .header { background: linear-gradient(135deg, #1B5E20, #2E7D32); color: white; padding: 20px; border-radius: 20px; margin-bottom: 20px; }
+        
+        .stats { background: var(--card-bg); padding: 12px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px; box-shadow: var(--shadow); }
+        .stat-item { text-align: center; }
+        .stat-number { font-size: 24px; font-weight: bold; color: #2E7D32; }
+        body.dark .stat-number { color: #81C784; }
+        
+        .filter-buttons { display: flex; gap: 10px; margin-bottom: 20px; }
+        .filter-btn { flex: 1; padding: 10px; border: 1px solid var(--border-color); border-radius: 40px; background: var(--card-bg); color: var(--text-color); cursor: pointer; font-weight: bold; transition: all 0.3s; }
+        .filter-btn.active { background: #2E7D32; color: white; border-color: #2E7D32; }
+        
+        .product-card { background: var(--card-bg); border-radius: 16px; margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow); display: flex; transition: transform 0.2s; }
+        .product-card:hover { transform: scale(1.01); }
+        .product-image { width: 100px; height: 100px; object-fit: cover; }
+        .product-info { flex: 1; padding: 12px; }
+        .product-info h3 { font-size: 15px; margin-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .product-info p { font-size: 11px; color: #888; margin: 3px 0; }
+        body.dark .product-info p { color: #aaa; }
+        .price { font-size: 16px; font-weight: bold; color: #2E7D32; margin-top: 6px; }
+        .waste-price { color: #f57c00; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; }
+        .badge-fresh { background: #4CAF50; color: white; }
+        .badge-waste { background: #f57c00; color: white; }
+        
+        .cart-btn { background: #2E7D32; color: white; border: none; padding: 6px 12px; border-radius: 40px; cursor: pointer; font-weight: bold; font-size: 12px; margin-top: 8px; transition: all 0.2s; }
+        .cart-btn:hover { background: #1B5E20; transform: scale(1.02); }
+        
+        .empty-state { text-align: center; padding: 40px; color: #999; }
+        
+        .sell-redirect-btn { 
+            display: block;
+            text-align: center;
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 20px;
+            text-decoration: none;
+            transition: transform 0.2s;
+        }
+        .sell-redirect-btn:hover { transform: scale(1.02); }
+        
+        .back-btn { position: fixed; top: 20px; right: 20px; background: #2E7D32; color: white; border: none; padding: 12px 20px; border-radius: 40px; cursor: pointer; z-index: 100; font-weight: bold; }
+        .back-btn:hover { background: #1B5E20; }
+        
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #2E7D32; color: white; padding: 12px 24px; border-radius: 40px; z-index: 200; animation: slideUp 0.3s; display: flex; align-items: center; gap: 8px; }
+        @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 16px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+            max-width: 600px;
+            margin: 0 auto;
+            z-index: 100;
+        }
+        .bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #999;
+            text-decoration: none;
+            font-size: 11px;
+            flex: 1;
+        }
+        .bottom-nav a i { font-size: 22px; }
+        .bottom-nav a.active { color: #2E7D32; }
+        
+        .mic-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+            cursor: pointer;
+            position: relative;
+            top: -8px;
+        }
+        .mic-icon-circle {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #1B5E20, #4CAF50);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        }
+        .mic-icon-circle i { font-size: 28px; color: white; }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='home.html'"><i class="fas fa-arrow-left"></i> <span id="backBtnText">Back</span></button>
+    
+    <div class="container">
+        <!-- Language & Theme Bar -->
+        <div class="top-bar">
+            <div class="lang-selector">
+                <i class="fas fa-language"></i>
+                <select id="languageSelect">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="mr">मराठी</option>
+                    <option value="ta">தமிழ்</option>
+                    <option value="gu">ગુજરાતી</option>
+                    <option value="ur">اردو</option>
+                </select>
+            </div>
+            <div class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </div>
+        </div>
+        
+        <div class="header">
+            <h1><i class="fas fa-recycle"></i> <span id="headerTitle">Waste Reduction Marketplace</span></h1>
+            <p id="headerSubtitle">Buy fresh produce & waste products</p>
+        </div>
+        
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-item"><div class="stat-number" id="totalListings">0</div><div id="statTotal">Total Products</div></div>
+            <div class="stat-item"><div class="stat-number" id="totalWaste">0</div><div id="statWaste">Waste Products</div></div>
+            <div class="stat-item"><div class="stat-number" id="totalFresh">0</div><div id="statFresh">Fresh Products</div></div>
+        </div>
+        
+        <!-- Filters -->
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="setFilter('all')"><span id="filterAll">All</span></button>
+            <button class="filter-btn" onclick="setFilter('fresh')"><span id="filterFresh">🍎 Fresh Produce</span></button>
+            <button class="filter-btn" onclick="setFilter('waste')"><span id="filterWaste">♻️ Waste/Byproduct</span></button>
+        </div>
+        
+        <!-- Products List -->
+        <div id="productsList"></div>
+        
+        <!-- Sell Button -->
+        <button class="sell-redirect-btn" onclick="window.location.href='add-product.html'">
+            <i class="fas fa-plus-circle"></i> <span id="sellBtnText">Want to Sell? Click Here</span>
+        </button>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="home.html"><i class="fas fa-home"></i><span id="navHome">Home</span></a>
+        <a href="farmers.html"><i class="fas fa-map-marked-alt"></i><span id="navMap">Map</span></a>
+        <div class="mic-nav-btn" onclick="startVoiceSearch()">
+            <div class="mic-icon-circle"><i class="fas fa-microphone"></i></div>
+            <span id="navVoice">Voice</span>
+        </div>
+        <a href="cart.html"><i class="fas fa-shopping-cart"></i><span id="navCart">Cart</span></a>
+        <a href="profile.html"><i class="fas fa-user"></i><span id="navProfile">Profile</span></a>
+    </div>
+    
+    <script>
+        // ========== MULTI-LANGUAGE TRANSLATIONS ==========
+        const translations = {
+            en: {
+                backBtn: "Back",
+                headerTitle: "Waste Reduction Marketplace",
+                headerSubtitle: "Buy fresh produce & waste products",
+                statTotal: "Total Products",
+                statWaste: "Waste Products",
+                statFresh: "Fresh Products",
+                filterAll: "All",
+                filterFresh: "🍎 Fresh Produce",
+                filterWaste: "♻️ Waste/Byproduct",
+                sellBtnText: "Want to Sell? Click Here",
+                navHome: "Home",
+                navMap: "Map",
+                navVoice: "Voice",
+                navCart: "Cart",
+                navProfile: "Profile",
+                emptyState: "No products found.",
+                emptyStateHint: "Click 'Want to Sell?' to add your first product!",
+                addToCart: "Add to Cart",
+                addedToCart: "added to cart!",
+                voiceSearchMsg: "Voice search: Say 'tomatoes' or 'waste'",
+                farmer: "Farmer",
+                quantity: "Quantity",
+                available: "available"
+            },
+            hi: {
+                backBtn: "वापस",
+                headerTitle: "अपशिष्ट न्यूनीकरण बाज़ार",
+                headerSubtitle: "ताजा उपज और अपशिष्ट उत्पाद खरीदें",
+                statTotal: "कुल उत्पाद",
+                statWaste: "अपशिष्ट उत्पाद",
+                statFresh: "ताजा उत्पाद",
+                filterAll: "सभी",
+                filterFresh: "🍎 ताजा उपज",
+                filterWaste: "♻️ अपशिष्ट/उपोत्पाद",
+                sellBtnText: "बेचना चाहते हैं? यहाँ क्लिक करें",
+                navHome: "होम",
+                navMap: "नक्शा",
+                navVoice: "आवाज",
+                navCart: "कार्ट",
+                navProfile: "प्रोफाइल",
+                emptyState: "कोई उत्पाद नहीं मिला।",
+                emptyStateHint: "अपना पहला उत्पाद जोड़ने के लिए 'बेचना चाहते हैं?' पर क्लिक करें!",
+                addToCart: "कार्ट में जोड़ें",
+                addedToCart: "कार्ट में जोड़ा गया!",
+                voiceSearchMsg: "वॉयस सर्च: 'टमाटर' या 'अपशिष्ट' बोलें",
+                farmer: "किसान",
+                quantity: "मात्रा",
+                available: "उपलब्ध"
+            },
+            mr: {
+                backBtn: "मागे",
+                headerTitle: "कचरा कपात बाजारपेठ",
+                headerSubtitle: "ताजी उत्पादने आणि कचरा खरेदी करा",
+                statTotal: "एकूण उत्पादने",
+                statWaste: "कचरा उत्पादने",
+                statFresh: "ताजी उत्पादने",
+                filterAll: "सर्व",
+                filterFresh: "🍎 ताजी उत्पादने",
+                filterWaste: "♻️ कचरा/उपउत्पादने",
+                sellBtnText: "विक्री करायची आहे? येथे क्लिक करा",
+                navHome: "मुख्यपृष्ठ",
+                navMap: "नकाशा",
+                navVoice: "आवाज",
+                navCart: "कार्ट",
+                navProfile: "प्रोफाइल",
+                emptyState: "कोणतीही उत्पादने सापडली नाहीत।",
+                emptyStateHint: "'विक्री करायची आहे?' वर क्लिक करून पहिले उत्पादन जोडा!",
+                addToCart: "कार्टमध्ये जोडा",
+                addedToCart: "कार्टमध्ये जोडले!",
+                voiceSearchMsg: "व्हॉइस शोध: 'टोमॅटो' किंवा 'कचरा' म्हणा",
+                farmer: "शेतकरी",
+                quantity: "प्रमाण",
+                available: "उपलब्ध"
+            },
+            ta: {
+                backBtn: "திரும்ப",
+                headerTitle: "கழிவு குறைப்பு சந்தை",
+                headerSubtitle: "புதிய பொருட்கள் மற்றும் கழிவு பொருட்களை வாங்கவும்",
+                statTotal: "மொத்த பொருட்கள்",
+                statWaste: "கழிவு பொருட்கள்",
+                statFresh: "புதிய பொருட்கள்",
+                filterAll: "அனைத்தும்",
+                filterFresh: "🍎 புதிய பொருட்கள்",
+                filterWaste: "♻️ கழிவு/துணைப் பொருட்கள்",
+                sellBtnText: "விற்க விரும்புகிறீர்களா? இங்கே கிளிக் செய்யவும்",
+                navHome: "முகப்பு",
+                navMap: "வரைபடம்",
+                navVoice: "குரல்",
+                navCart: "வண்டி",
+                navProfile: "சுயவிவரம்",
+                emptyState: "பொருட்கள் எதுவும் கிடைக்கவில்லை.",
+                emptyStateHint: "'விற்க விரும்புகிறீர்களா?' என்பதைக் கிளிக் செய்து உங்கள் முதல் பொருளைச் சேர்க்கவும்!",
+                addToCart: "வண்டியில் சேர்",
+                addedToCart: "வண்டியில் சேர்க்கப்பட்டது!",
+                voiceSearchMsg: "குரல் தேடல்: 'தக்காளி' அல்லது 'கழிவு' என்று கூறுங்கள்",
+                farmer: "விவசாயி",
+                quantity: "அளவு",
+                available: "கிடைக்கும்"
+            },
+            gu: {
+                backBtn: "પાછળ",
+                headerTitle: "કચરો ઘટાડો બજાર",
+                headerSubtitle: "તાજા ઉત્પાદનો અને કચરો ખરીદો",
+                statTotal: "કુલ ઉત્પાદનો",
+                statWaste: "કચરાના ઉત્પાદનો",
+                statFresh: "તાજા ઉત્પાદનો",
+                filterAll: "બધા",
+                filterFresh: "🍎 તાજા ઉત્પાદનો",
+                filterWaste: "♻️ કચરો/ઉપ-ઉત્પાદનો",
+                sellBtnText: "વેચવા માંગો છો? અહીં ક્લિક કરો",
+                navHome: "હોમ",
+                navMap: "નકશો",
+                navVoice: "અવાજ",
+                navCart: "કાર્ટ",
+                navProfile: "પ્રોફાઇલ",
+                emptyState: "કોઈ ઉત્પાદનો મળ્યા નથી.",
+                emptyStateHint: "'વેચવા માંગો છો?' પર ક્લિક કરીને તમારું પ્રથમ ઉત્પાદન ઉમેરો!",
+                addToCart: "કાર્ટમાં ઉમેરો",
+                addedToCart: "કાર્ટમાં ઉમેરાયું!",
+                voiceSearchMsg: "વૉઇસ શોધ: 'ટામેટાં' અથવા 'કચરો' બોલો",
+                farmer: "ખેડૂત",
+                quantity: "જથ્થો",
+                available: "ઉપલબ્ધ"
+            },
+            ur: {
+                backBtn: "واپس",
+                headerTitle: "فضلہ کمی مارکیٹ",
+                headerSubtitle: "تازہ پیداوار اور فضلہ کی مصنوعات خریدیں",
+                statTotal: "کل مصنوعات",
+                statWaste: "فضلہ کی مصنوعات",
+                statFresh: "تازہ مصنوعات",
+                filterAll: "تمام",
+                filterFresh: "🍎 تازہ پیداوار",
+                filterWaste: "♻️ فضلہ / ضمنی پیداوار",
+                sellBtnText: "بیچنا چاہتے ہیں؟ یہاں کلک کریں",
+                navHome: "ہوم",
+                navMap: "نقشہ",
+                navVoice: "آواز",
+                navCart: "کارٹ",
+                navProfile: "پروفائل",
+                emptyState: "کوئی مصنوعات نہیں ملی۔",
+                emptyStateHint: "'بیچنا چاہتے ہیں؟' پر کلک کرکے اپنی پہلی مصنوعات شامل کریں!",
+                addToCart: "کارٹ میں شامل کریں",
+                addedToCart: "کارٹ میں شامل کر دیا گیا!",
+                voiceSearchMsg: "آواز کی تلاش: 'ٹماٹر' یا 'فضلہ' بولیں",
+                farmer: "کسان",
+                quantity: "مقدار",
+                available: "دستیاب"
+            }
+        };
+        
+        let currentLang = localStorage.getItem('marketplace_lang') || 'en';
+        let allProducts = [];
+        let currentFilter = 'all';
+        
+        // Apply language to all UI elements
+        function applyLanguage() {
+            const t = translations[currentLang];
+            if (!t) return;
+            
+            document.getElementById('backBtnText').innerText = t.backBtn;
+            document.getElementById('headerTitle').innerText = t.headerTitle;
+            document.getElementById('headerSubtitle').innerText = t.headerSubtitle;
+            document.getElementById('statTotal').innerText = t.statTotal;
+            document.getElementById('statWaste').innerText = t.statWaste;
+            document.getElementById('statFresh').innerText = t.statFresh;
+            document.getElementById('filterAll').innerText = t.filterAll;
+            document.getElementById('filterFresh').innerHTML = t.filterFresh;
+            document.getElementById('filterWaste').innerHTML = t.filterWaste;
+            document.getElementById('sellBtnText').innerText = t.sellBtnText;
+            document.getElementById('navHome').innerText = t.navHome;
+            document.getElementById('navMap').innerText = t.navMap;
+            document.getElementById('navVoice').innerText = t.navVoice;
+            document.getElementById('navCart').innerText = t.navCart;
+            document.getElementById('navProfile').innerText = t.navProfile;
+        }
+        
+        // Load products from localStorage
+        function loadProducts() {
+            const saved = localStorage.getItem('marketplace_products');
+            if (saved) {
+                allProducts = JSON.parse(saved);
+            } else {
+                allProducts = [
+                    { id: 1, name: "Fresh Organic Tomatoes", type: "fresh", category: "Vegetables", quantity: 50, unit: "kg", price: 32, description: "Farm-fresh organic tomatoes", farmer: "Green Valley Farm", contact: "9876543210", image: "https://cdn-icons-png.flaticon.com/512/219/219496.png", date: "2024-01-15" },
+                    { id: 2, name: "Farm Fresh Potatoes", type: "fresh", category: "Vegetables", quantity: 100, unit: "kg", price: 28, description: "Premium quality potatoes", farmer: "Sunshine Farm", contact: "9876543211", image: "https://cdn-icons-png.flaticon.com/512/219/219496.png", date: "2024-01-16" },
+                    { id: 3, name: "Organic Mangoes", type: "fresh", category: "Fruits", quantity: 30, unit: "dozen", price: 120, description: "Sweet Alphonso mangoes", farmer: "Mango Orchard", contact: "9876543212", image: "https://cdn-icons-png.flaticon.com/512/415/415693.png", date: "2024-01-17" },
+                    { id: 4, name: "Overripe Tomatoes (Cattle Feed)", type: "waste", category: "Vegetable Waste", quantity: 20, unit: "kg", price: 8, description: "Perfect for cattle feed or composting", farmer: "Green Valley Farm", contact: "9876543210", image: "https://cdn-icons-png.flaticon.com/512/2942/2942701.png", date: "2024-01-15" },
+                    { id: 5, name: "Wheat Straw Bales", type: "waste", category: "Crop Residue", quantity: 50, unit: "bale", price: 200, description: "Great for biofuel or animal bedding", farmer: "Sunshine Farm", contact: "9876543211", image: "https://cdn-icons-png.flaticon.com/512/2936/2936808.png", date: "2024-01-16" },
+                    { id: 6, name: "Vegetable Peels Compost", type: "waste", category: "Compost", quantity: 100, unit: "kg", price: 15, description: "Ready to use organic fertilizer", farmer: "Eco Farms", contact: "9876543212", image: "https://cdn-icons-png.flaticon.com/512/2942/2942703.png", date: "2024-01-17" }
+                ];
+                saveProducts();
+            }
+            updateStats();
+            renderProducts();
+        }
+        
+        function saveProducts() {
+            localStorage.setItem('marketplace_products', JSON.stringify(allProducts));
+        }
+        
+        function updateStats() {
+            document.getElementById('totalListings').innerText = allProducts.length;
+            document.getElementById('totalWaste').innerText = allProducts.filter(p => p.type === 'waste').length;
+            document.getElementById('totalFresh').innerText = allProducts.filter(p => p.type === 'fresh').length;
+        }
+        
+        function renderProducts() {
+            let filtered = allProducts;
+            if (currentFilter === 'fresh') filtered = allProducts.filter(p => p.type === 'fresh');
+            if (currentFilter === 'waste') filtered = allProducts.filter(p => p.type === 'waste');
+            
+            const container = document.getElementById('productsList');
+            const t = translations[currentLang];
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="empty-state"><i class="fas fa-box-open" style="font-size: 48px;"></i><p>${t.emptyState}</p><p style="margin-top:10px">${t.emptyStateHint}</p></div>`;
+                return;
+            }
+            
+            container.innerHTML = filtered.map(product => `
+                <div class="product-card">
+                    <img src="${product.image || 'https://cdn-icons-png.flaticon.com/512/1163/1163451.png'}" class="product-image" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1163/1163451.png'">
+                    <div class="product-info">
+                        <h3>${product.name}
+                            <span class="badge ${product.type === 'fresh' ? 'badge-fresh' : 'badge-waste'}">${product.type === 'fresh' ? 'Fresh' : 'Waste'}</span>
+                        </h3>
+                        <p><i class="fas fa-tractor"></i> ${t.farmer}: ${product.farmer}</p>
+                        <p><i class="fas fa-balance-scale"></i> ${t.quantity}: ${product.quantity} ${product.unit} (${t.available})</p>
+                        <p class="price ${product.type === 'waste' ? 'waste-price' : ''}">₹${product.price}/${product.unit}</p>
+                        <button class="cart-btn" onclick="addToCart(${product.id})">
+                            <i class="fas fa-shopping-cart"></i> ${t.addToCart}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function addToCart(productId) {
+            const product = allProducts.find(p => p.id === productId);
+            if (!product) return;
+            
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const existing = cart.find(item => item.id === productId);
+            
+            if (existing) {
+                existing.quantity = (existing.quantity || 1) + 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    unit: product.unit,
+                    quantity: 1,
+                    image: product.image || "https://via.placeholder.com/150",
+                    type: product.type
+                });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            const t = translations[currentLang];
+            showToast(`${product.name} ${t.addedToCart}`);
+        }
+        
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            const badge = document.getElementById('cartCount');
+            if (badge) badge.textContent = count;
+        }
+        
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderProducts();
+        }
+        
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function startVoiceSearch() {
+            const t = translations[currentLang];
+            showToast(t.voiceSearchMsg);
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('marketplace_darkMode', document.body.classList.contains('dark') ? 'enabled' : 'disabled');
+            const icon = document.getElementById('themeIcon');
+            if (document.body.classList.contains('dark')) {
+                icon.className = 'fas fa-sun';
+            } else {
+                icon.className = 'fas fa-moon';
+            }
+        }
+        
+        // Language change handler
+        document.getElementById('languageSelect').addEventListener('change', (e) => {
+            currentLang = e.target.value;
+            localStorage.setItem('marketplace_lang', currentLang);
+            applyLanguage();
+            renderProducts(); // Re-render products with new language
+        });
+        
+        // Initialize
+        const savedTheme = localStorage.getItem('marketplace_darkMode');
+        if (savedTheme === 'enabled') {
+            document.body.classList.add('dark');
+            document.getElementById('themeIcon').className = 'fas fa-sun';
+        }
+        
+        document.getElementById('languageSelect').value = currentLang;
+        applyLanguage();
+        loadProducts();
+        updateCartCount();
+        
+        // Listen for storage changes from add-product.html
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'marketplace_products') {
+                loadProducts();
+            }
+        });
+        
+        // Make functions global
+        window.setFilter = setFilter;
+        window.addToCart = addToCart;
+        window.startVoiceSearch = startVoiceSearch;
+        window.toggleTheme = toggleTheme;
+    </script>
+</body>
+</html>
